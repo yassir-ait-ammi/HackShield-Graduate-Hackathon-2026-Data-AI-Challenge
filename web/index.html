@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VeriClaim - arbitrage de sinistres</title>
+<title>VeriClaim - Claims Adjudication</title>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #fff; --ink: #1c2430; --muted: #5f6b7a; --line: #e2e6eb;
@@ -70,25 +71,25 @@
 <body>
 <header>
   <h1>VeriClaim</h1>
-  <span>Tri et arbitrage tracable de sinistres automobiles - donnees 100 % synthetiques</span>
+  <span>Traceable triage and adjudication of motor insurance claims - 100% synthetic data</span>
 </header>
 <div class="layout">
   <aside>
     <div id="case-list"></div>
-    <h3>Nouveau dossier</h3>
+    <h3>New Claim</h3>
     <form class="upload" id="upload">
-      <label>Police<select name="policy_id" id="policy-select"></select></label>
-      <label>Date du sinistre<input type="date" name="incident_date" required value="2026-11-17"></label>
-      <label>Type<select name="incident_type">
+      <label>Insurance Policy<select name="policy_id" id="policy-select"></select></label>
+      <label>Incident Date<input type="date" name="incident_date" required value="2026-11-17"></label>
+      <label>Incident Type<select name="incident_type">
         <option>collision</option><option>mechanical_failure</option><option>theft</option><option>glass</option>
       </select></label>
       <label>Description<textarea name="description" rows="2">Lateral impact while parking.</textarea></label>
-      <label>Montant estime (EUR)<input type="number" name="estimated_amount_eur" value="1850" step="0.01"></label>
-      <label>Pieces (images .svg/.png/.jpg, devis .txt/.pdf)<input type="file" name="files" multiple></label>
-      <button type="submit">Analyser le dossier</button>
+      <label>Estimated Amount (EUR)<input type="number" name="estimated_amount_eur" value="1850" step="0.01"></label>
+      <label>Attachments (images .svg/.png/.jpg, quotes .txt/.pdf)<input type="file" name="files" multiple></label>
+      <button type="submit">Analyze Claim</button>
     </form>
   </aside>
-  <main id="main"><div class="empty">Choisissez un dossier a gauche pour lancer la chaine de traitement.</div></main>
+  <main id="main"><div class="empty">Select a claim on the left to start the processing pipeline.</div></main>
 </div>
 
 <script>
@@ -106,10 +107,10 @@ function h(tag, attrs = {}, ...children) {
 
 const STATUS_CLASS = { ok: "ok", skipped: "info", needs_human_review: "warn", low_quality: "bad",
   extraction_failed: "bad", invalid_input: "bad", citation_invalid: "bad" };
-const ROUTE_LABEL = { automatic: ["Automatique", "ok"], human_review: ["Revue humaine", "warn"], fraud_review: ["Revue fraude", "bad"] };
-const DECISION_LABEL = { covered: ["Couvert", "ok"], not_covered: ["Non couvert", "bad"], undetermined: ["Non determine", "warn"] };
+const ROUTE_LABEL = { automatic: ["Automatic", "ok"], human_review: ["Human Review", "warn"], fraud_review: ["Fraud Review", "bad"] };
+const DECISION_LABEL = { covered: ["Covered", "ok"], not_covered: ["Not Covered", "bad"], undetermined: ["Undetermined", "warn"] };
 const RISK_CLASS = { low: "ok", medium: "warn", high: "bad", unknown: "info" };
-const GROUPS = [["demo", "Demonstration"], ["dev", "Cas de reference (dev)"], ["perturbations", "Perturbations (test)"], ["upload", "Dossiers deposes"]];
+const GROUPS = [["demo", "Demonstration"], ["dev", "Reference Cases (Dev)"], ["perturbations", "Test Perturbations"], ["upload", "Uploaded Claims"]];
 
 let cases = [], current = null;
 
@@ -142,7 +143,7 @@ async function loadCases() {
 
 async function runCase(id) {
   current = id; renderList();
-  $("#main").replaceChildren(h("div", { class: "empty" }, "Traitement en cours..."));
+  $("#main").replaceChildren(h("div", { class: "empty" }, "Processing claim..."));
   const res = await fetch(`/api/cases/${encodeURIComponent(id)}/run`, { method: "POST" });
   render(await res.json());
 }
@@ -153,7 +154,7 @@ function jumpTo(id) {
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
-const cite = id => h("button", { class: "cite" + (id.startsWith("C-") ? " clause" : ""), onclick: () => jumpTo(id), title: "Voir la source" }, id);
+const cite = id => h("button", { class: "cite" + (id.startsWith("C-") ? " clause" : ""), onclick: () => jumpTo(id), title: "View source" }, id);
 const pill = (text, cls) => h("span", { class: "pill " + cls }, text);
 
 function section(n, title, ...body) {
@@ -165,70 +166,70 @@ function render({ case: c, result: r }) {
   const files = claim.attachments.map(a => a.path.split("/").pop());
 
   // 1. Incoming claim
-  const s1 = section(1, "Dossier entrant",
+  const s1 = section(1, "Incoming Claim",
     h("div", { class: "grid2" },
       h("div", { class: "kv" },
-        h("div", {}, "Dossier"), h("div", { class: "mono" }, claim.claim_id),
-        h("div", {}, "Police"), h("div", { class: "mono" }, claim.policy_id),
-        h("div", {}, "Date / type"), h("div", {}, `${claim.incident.date} - ${claim.incident.type}`),
+        h("div", {}, "Claim"), h("div", { class: "mono" }, claim.claim_id),
+        h("div", {}, "Policy"), h("div", { class: "mono" }, claim.policy_id),
+        h("div", {}, "Date / Type"), h("div", {}, `${claim.incident.date} - ${claim.incident.type}`),
         h("div", {}, "Description"), h("div", {}, claim.incident.description || "-"),
-        h("div", {}, "Montant declare"), h("div", {}, claim.estimated_amount_eur != null ? `${claim.estimated_amount_eur} EUR` : "-")),
+        h("div", {}, "Claimed Amount"), h("div", {}, claim.estimated_amount_eur != null ? `${claim.estimated_amount_eur} EUR` : "-")),
       h("div", { class: "kv" },
-        h("div", {}, "Garanties"), h("div", {}, c.policy ? c.policy.coverage.join(", ") : "police introuvable"),
-        h("div", {}, "Validite"), h("div", {}, c.policy && c.policy.effective_from ? `${c.policy.effective_from} -> ${c.policy.effective_to}` : "-"),
-        h("div", {}, "Franchise"), h("div", {}, c.policy ? `${c.policy.deductible_eur} EUR` : "-"),
+        h("div", {}, "Coverage"), h("div", {}, c.policy ? c.policy.coverage.join(", ") : "Policy not found"),
+        h("div", {}, "Validity"), h("div", {}, c.policy && c.policy.effective_from ? `${c.policy.effective_from} -> ${c.policy.effective_to}` : "-"),
+        h("div", {}, "Deductible"), h("div", {}, c.policy ? `${c.policy.deductible_eur} EUR` : "-"),
         h("div", {}, "Scenario"), h("div", {}, c.description))),
     h("div", { class: "thumbs" }, files.length ? files.map(f => {
       const isImg = /\.(svg|png|jpe?g|webp|gif)$/i.test(f);
       return h("figure", {}, isImg
-        ? h("img", { src: `/api/cases/${encodeURIComponent(c.case_id)}/files/${encodeURIComponent(f)}`, alt: f, onerror: e => e.target.replaceWith(h("div", { class: "doc-chip" }, "image illisible")) })
-        : h("div", { class: "doc-chip" }, "document"), h("figcaption", {}, f));
-    }) : h("div", { class: "doc-chip" }, "aucune piece")));
+        ? h("img", { src: `/api/cases/${encodeURIComponent(c.case_id)}/files/${encodeURIComponent(f)}`, alt: f, onerror: e => e.target.replaceWith(h("div", { class: "doc-chip" }, "Unreadable image")) })
+        : h("div", { class: "doc-chip" }, "Document"), h("figcaption", {}, f));
+    }) : h("div", { class: "doc-chip" }, "No attachments")));
 
   // 2. Specialist outputs
-  const s2 = section(2, "Sorties des specialistes (orchestrateur deterministe)",
-    h("table", {}, h("tr", {}, h("th", {}, "Etape"), h("th", {}, "Etat"), h("th", {}, "Piece"), h("th", {}, "Message"), h("th", {}, "ms")),
+  const s2 = section(2, "Specialist Outputs (Deterministic Orchestrator)",
+    h("table", {}, h("tr", {}, h("th", {}, "Stage"), h("th", {}, "Status"), h("th", {}, "Source"), h("th", {}, "Message"), h("th", {}, "ms")),
       r.stages.map(s => h("tr", {}, h("td", { class: "mono" }, s.stage), h("td", {}, pill(s.status, STATUS_CLASS[s.status] || "info")),
         h("td", { class: "mono" }, s.source_ref || ""), h("td", {}, s.message), h("td", {}, s.latency_ms.toFixed(2))))),
-    h("div", { class: "expect" }, `Latence totale: ${r.latency_ms.toFixed(1)} ms - 0 appel LLM`));
+    h("div", { class: "expect" }, `Total latency: ${r.latency_ms.toFixed(1)} ms - 0 LLM calls`));
 
   // 3. EvidenceStore + contract
-  const s3 = section(3, "EvidenceStore et clauses retrouvees (seule entree de l'arbitre)",
-    h("table", {}, h("tr", {}, h("th", {}, "evidence_id"), h("th", {}, "Source"), h("th", {}, "Conclusion"), h("th", {}, "Confiance")),
+  const s3 = section(3, "EvidenceStore and Retrieved Policy Clauses (Sole Input to the Adjudicator)",
+    h("table", {}, h("tr", {}, h("th", {}, "Evidence ID"), h("th", {}, "Source"), h("th", {}, "Conclusion"), h("th", {}, "Confidence")),
       store.evidences.map(e => h("tr", { id: "cite-" + e.evidence_id },
         h("td", { class: "mono" }, e.evidence_id), h("td", {}, pill(e.source_type, "info"), h("div", { class: "mono expect" }, e.source_ref || "")),
         h("td", {}, e.claim), h("td", {}, e.confidence.toFixed(2))))),
     h("div", { class: "grid2", style: "margin-top:14px" },
-      h("div", {}, h("b", {}, "Coherence: "), pill(store.consistency.status, { consistent: "ok", ambiguous: "warn", inconsistent: "bad" }[store.consistency.status]),
-        store.consistency.issues.length ? h("ul", { class: "issues" }, store.consistency.issues.map(i => h("li", {}, i))) : h("div", { class: "expect" }, "Aucune incoherence.")),
-      h("div", {}, h("b", {}, "Recherche contrat (BM25)"),
+      h("div", {}, h("b", {}, "Consistency: "), pill(store.consistency.status, { consistent: "ok", ambiguous: "warn", inconsistent: "bad" }[store.consistency.status]),
+        store.consistency.issues.length ? h("ul", { class: "issues" }, store.consistency.issues.map(i => h("li", {}, i))) : h("div", { class: "expect" }, "No inconsistencies found.")),
+      h("div", {}, h("b", {}, "Policy Search (BM25)"),
         r.retrieved_clauses.map(cl => h("div", { class: "clause", id: "cite-" + cl.clause_id },
-          h("b", {}, `${cl.clause_id} - ${cl.title}`), h("div", {}, cl.text), h("small", {}, `score ${cl.score} - requete: "${cl.query}"`))))));
+          h("b", {}, `${cl.clause_id} - ${cl.title}`), h("div", {}, cl.text), h("small", {}, `Score: ${cl.score} - Query: "${cl.query}"`))))));
 
   // 4. Decision
   const [dl, dc] = DECISION_LABEL[d.decision], [rl, rc] = ROUTE_LABEL[d.route];
   const pct = Math.round(d.fraud_score * 100);
   const color = d.fraud_risk === "high" ? "var(--bad)" : d.fraud_risk === "medium" ? "var(--warn)" : d.fraud_risk === "unknown" ? "var(--muted)" : "var(--ok)";
-  const s4 = section(4, "Decision, citations et score de fraude",
+  const s4 = section(4, "Decision, Citations and Fraud Score",
     h("div", { class: "decision" },
       h("div", { class: "tile" }, h("div", { class: "label" }, "Decision"), h("div", { class: "value" }, pill(dl, dc))),
-      h("div", { class: "tile" }, h("div", { class: "label" }, "Routage"), h("div", { class: "value" }, pill(rl, rc))),
-      h("div", { class: "tile" }, h("div", { class: "label" }, "Montant eligible"), h("div", { class: "value" }, d.eligible_amount_eur != null ? `${d.eligible_amount_eur} EUR` : "-")),
-      h("div", { class: "tile" }, h("div", { class: "label" }, `Risque fraude (${d.fraud_risk})`), h("div", { class: "value" }, d.fraud_score.toFixed(2)),
-        h("div", { class: "meter", title: "seuils: 0.30 revue humaine, 0.50 revue fraude" },
+      h("div", { class: "tile" }, h("div", { class: "label" }, "Routing"), h("div", { class: "value" }, pill(rl, rc))),
+      h("div", { class: "tile" }, h("div", { class: "label" }, "Eligible Amount"), h("div", { class: "value" }, d.eligible_amount_eur != null ? `${d.eligible_amount_eur} EUR` : "-")),
+      h("div", { class: "tile" }, h("div", { class: "label" }, `Fraud Risk (${d.fraud_risk})`), h("div", { class: "value" }, d.fraud_score.toFixed(2)),
+        h("div", { class: "meter", title: "Thresholds: 0.30 human review, 0.50 fraud review" },
           h("div", { style: `width:${pct}%;background:${color}` }), h("span", { class: "t", style: "left:30%" }), h("span", { class: "t", style: "left:50%" })))),
-    d.status === "citation_invalid" ? h("div", { class: "explain bad" }, "Decision rejetee par le validateur: ", d.validation_errors.join("; ")) : null,
-    h("div", { class: "explain" }, d.explanation, h("div", { class: "expect" }, `Confiance ${d.confidence} - Citations: `, d.citations.map(cite))),
-    h("b", {}, "Raisonnement de l'arbitre (chaque affirmation cite ses sources)"),
+    d.status === "citation_invalid" ? h("div", { class: "explain bad" }, "Decision rejected by the validator: ", d.validation_errors.join("; ")) : null,
+    h("div", { class: "explain" }, d.explanation, h("div", { class: "expect" }, `Confidence: ${d.confidence} - Citations: `, d.citations.map(cite))),
+    h("b", {}, "Adjudicator Reasoning (Each Statement Cites Its Sources)"),
     h("ol", { class: "reasoning" }, d.reasoning.map(s => h("li", {}, s.statement, " ", s.citations.map(cite)))),
-    store.fraud.details.length ? [h("b", {}, "Signaux de fraude (indices, jamais des preuves - clause C-04)"),
-      h("table", {}, h("tr", {}, h("th", {}, "Signal"), h("th", {}, "Poids"), h("th", {}, "Explication"), h("th", {}, "Preuves")),
+    store.fraud.details.length ? [h("b", {}, "Fraud Signals (Indicators, Never Proof - Clause C-04)"),
+      h("table", {}, h("tr", {}, h("th", {}, "Signal"), h("th", {}, "Weight"), h("th", {}, "Explanation"), h("th", {}, "Evidence")),
         store.fraud.details.map(s => h("tr", {}, h("td", { class: "mono" }, s.code), h("td", {}, s.weight), h("td", {}, s.description), h("td", {}, s.evidence_ids.map(cite)))))] : null,
-    c.expected.route !== "?" ? h("div", { class: "expect" }, `Attendu: ${c.expected.decision} / ${c.expected.route}, clauses ${c.expected.citations.join(", ")} - `,
-      (d.decision === c.expected.decision && d.route === c.expected.route) ? pill("conforme", "ok") : pill("ecart", "bad")) : null);
+    c.expected.route !== "?" ? h("div", { class: "expect" }, `Expected: ${c.expected.decision} / ${c.expected.route}, clauses ${c.expected.citations.join(", ")} - `,
+      (d.decision === c.expected.decision && d.route === c.expected.route) ? pill("Match", "ok") : pill("Mismatch", "bad")) : null);
 
   // 5. Letter
-  const s5 = section(5, "Projet de lettre", h("pre", { class: "letter" }, r.letter));
+  const s5 = section(5, "Draft Letter", h("pre", { class: "letter" }, r.letter));
 
   $("#main").replaceChildren(s1, s2, s3, s4, s5);
   window.scrollTo({ top: 0 });
@@ -238,9 +239,9 @@ $("#upload").addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   if (!fd.get("estimated_amount_eur")) fd.delete("estimated_amount_eur");
-  $("#main").replaceChildren(h("div", { class: "empty" }, "Traitement en cours..."));
+  $("#main").replaceChildren(h("div", { class: "empty" }, "Processing claim..."));
   const res = await fetch("/api/claims", { method: "POST", body: fd });
-  if (!res.ok) { $("#main").replaceChildren(h("div", { class: "empty" }, "Erreur: " + (await res.text()))); return; }
+  if (!res.ok) { $("#main").replaceChildren(h("div", { class: "empty" }, "Error: " + (await res.text()))); return; }
   const data = await res.json();
   current = data.case.case_id;
   await loadCases();
