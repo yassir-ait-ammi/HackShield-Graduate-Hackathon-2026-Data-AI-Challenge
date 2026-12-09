@@ -45,7 +45,7 @@ def test_syn_003_contradictions_go_to_fraud_review_without_accusation():
     assert {"C-01", "C-04"} <= set(d.citations)
     assert {"estimate_predates_incident", "amount_mismatch_major"} <= set(d.fraud_signals)
     assert r.evidence_store.consistency.status == "inconsistent"
-    assert "fraude av" not in d.explanation.lower()  # never states fraud as a fact
+    assert "fraud proven" not in d.explanation.lower()  # never states fraud as a fact
 
 
 def test_syn_004_exclusion_cites_c02():
@@ -113,7 +113,7 @@ def test_every_citation_exists():
 def test_invented_citation_is_rejected(fake):
     r = run(DEV["CLM-SYN-001"])
     d = r.decision.model_copy(deep=True)
-    d.reasoning.append(ReasoningStep(statement="Affirmation sans preuve.", citations=[fake]))
+    d.reasoning.append(ReasoningStep(statement="Unsupported statement.", citations=[fake]))
     d.citations = sorted(set(d.citations) | {fake})
     out = citations.enforce(d, r.evidence_store, r.retrieved_clauses, contract.load_index())
     assert out.status == StageStatus.citation_invalid

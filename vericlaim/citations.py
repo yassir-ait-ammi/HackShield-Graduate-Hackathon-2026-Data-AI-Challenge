@@ -32,21 +32,21 @@ def validate(
 
     for i, step in enumerate(decision.reasoning):
         if not step.citations:
-            errors.append(f"etape {i + 1} sans citation: {step.statement!r}")
+            errors.append(f"step {i + 1} has no citation: {step.statement!r}")
         for cid in step.citations:
             if CLAUSE_ID.match(cid):
                 if cid not in index.by_id:
-                    errors.append(f"clause inexistante dans le contrat: {cid}")
+                    errors.append(f"clause does not exist in the contract: {cid}")
                 elif cid not in retrieved_ids:
-                    errors.append(f"clause {cid} citee mais non retrouvee par la recherche documentaire")
+                    errors.append(f"clause {cid} cited but not retrieved by the contract search")
             elif cid not in evidence_ids:
-                errors.append(f"evidence_id inexistant dans l'EvidenceStore: {cid}")
+                errors.append(f"evidence_id does not exist in the EvidenceStore: {cid}")
 
     step_citations = {c for s in decision.reasoning for c in s.citations}
     if set(decision.citations) != step_citations:
-        errors.append("la liste de citations ne correspond pas aux etapes du raisonnement")
+        errors.append("citation list does not match the reasoning steps")
     if not decision.citations:
-        errors.append("decision sans aucune citation")
+        errors.append("decision has no citation at all")
     return errors
 
 
@@ -68,7 +68,7 @@ def enforce(
             "status": StageStatus.citation_invalid,
             "validation_errors": errors,
             "confidence": 0.0,
-            "explanation": "Decision rejetee par le validateur de citations: revue humaine requise. "
+            "explanation": "Decision rejected by the citation validator: human review required. "
             + decision.explanation,
         }
     )

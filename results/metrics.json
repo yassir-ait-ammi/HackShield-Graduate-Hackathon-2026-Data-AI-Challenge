@@ -30,8 +30,8 @@
         "CLM-SYN-004": 0.145
       },
       "latency_ms": {
-        "mean": 1.42,
-        "p95": 2.88,
+        "mean": 1.78,
+        "p95": 4.21,
         "runs": 80
       },
       "stage_failure_rate_pct": {
@@ -89,8 +89,8 @@
         "PRT-17": 0.05
       },
       "latency_ms": {
-        "mean": 1.1,
-        "p95": 1.38,
+        "mean": 1.12,
+        "p95": 1.37,
         "runs": 340
       },
       "stage_failure_rate_pct": {
@@ -163,6 +163,6 @@
   "cost": {
     "llm_calls_per_claim": 0,
     "estimated_cost_eur_per_claim": 0.0,
-    "note": "Pipeline local deterministe; seul cout = CPU."
+    "note": "Local deterministic pipeline; only cost is CPU."
   }
 }

@@ -13,7 +13,7 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
             StageReport(
                 stage=STAGE,
                 status=StageStatus.invalid_input,
-                message=f"Police {policy_id!r} introuvable.",
+                message=f"Policy {policy_id!r} not found.",
                 source_ref=f"policies#{policy_id}",
             )
         ]
@@ -23,7 +23,7 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
             evidence_id="ev-policy-coverage",
             source_type="contract",
             source_ref=f"{ref}/coverage",
-            claim=f"La police {policy.policy_id} couvre: {', '.join(policy.coverage) or 'aucune garantie listee'}.",
+            claim=f"Policy {policy.policy_id} covers: {', '.join(policy.coverage) or 'no listed coverage'}.",
             confidence=1.0,
             attributes={"field": "coverage", "coverage": policy.coverage, "policy_id": policy.policy_id},
         ),
@@ -31,7 +31,7 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
             evidence_id="ev-policy-deductible",
             source_type="contract",
             source_ref=f"{ref}/deductible_eur",
-            claim=f"La franchise de la police est de {policy.deductible_eur:g} EUR.",
+            claim=f"The policy deductible is {policy.deductible_eur:g} EUR.",
             confidence=1.0,
             attributes={"field": "deductible", "deductible_eur": policy.deductible_eur},
         ),
@@ -42,7 +42,7 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
                 evidence_id="ev-policy-period",
                 source_type="contract",
                 source_ref=f"{ref}/effective_dates",
-                claim=f"La police est en vigueur du {policy.effective_from} au {policy.effective_to}.",
+                claim=f"The policy is in force from {policy.effective_from} to {policy.effective_to}.",
                 confidence=1.0,
                 attributes={
                     "field": "period",
@@ -51,14 +51,14 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
                 },
             )
         )
-        reports = [StageReport(stage=STAGE, status=StageStatus.ok, message="Police chargee.", source_ref=ref)]
+        reports = [StageReport(stage=STAGE, status=StageStatus.ok, message="Policy loaded.", source_ref=ref)]
     else:
         evidences.append(
             Evidence(
                 evidence_id="ev-policy-period",
                 source_type="contract",
                 source_ref=f"{ref}/effective_dates",
-                claim="Les dates de validite de la police ne sont pas fournies; garantie supposee active d'apres le formulaire.",
+                claim="Policy effective dates not provided; coverage assumed active based on the claim form.",
                 confidence=0.8,
                 attributes={"field": "period", "effective_from": None, "effective_to": None},
             )
@@ -67,7 +67,7 @@ def run(policy: Policy | None, policy_id: str) -> tuple[list[Evidence], list[Sta
             StageReport(
                 stage=STAGE,
                 status=StageStatus.ok,
-                message="Police chargee sans dates de validite (verification de periode impossible).",
+                message="Policy loaded without effective dates (period check not possible).",
                 source_ref=ref,
             )
         ]

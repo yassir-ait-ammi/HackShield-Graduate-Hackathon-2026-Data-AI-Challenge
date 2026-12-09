@@ -77,11 +77,11 @@ def audit(store: EvidenceStore) -> EvidenceStore:
 
     # --- Required evidence (clause C-03) ---------------------------------
     if desc_ev is None:
-        missing.append("description du sinistre")
+        missing.append("incident description")
     if not amounts:
-        missing.append("devis de reparation exploitable")
+        missing.append("usable repair estimate")
     if not damaged_images:
-        missing.append("photo montrant le dommage" if images else "photo du dommage")
+        missing.append("photo showing the damage" if images else "damage photo")
     for err in store.stage_errors:
         if err.status in UNUSABLE:
             issues.append(f"{err.stage}: {err.message} ({err.source_ref})")
@@ -96,8 +96,8 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                 code="estimate_unrelated_to_declared_event",
                 weight=WEIGHTS["estimate_unrelated_to_declared_event"],
                 description=(
-                    f"Le devis porte sur la zone '{estimate_area}' alors que le sinistre declare "
-                    f"concerne '{declared_area}'; le devis n'est pas utilise pour les recoupements."
+                    f"The estimate covers area '{estimate_area}' while the declared incident "
+                    f"concerns '{declared_area}'; the estimate is not used for cross-checks."
                 ),
                 evidence_ids=[est_zones[0].evidence_id, desc_ev.evidence_id],
             )
@@ -113,7 +113,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                         code="estimate_predates_incident",
                         weight=WEIGHTS["estimate_predates_incident"],
                         description=(
-                            f"Le devis ({est_date}) est anterieur a la date declaree du sinistre "
+                            f"The estimate ({est_date}) predates the declared incident date "
                             f"({incident_date})."
                         ),
                         evidence_ids=[ev.evidence_id, date_ev.evidence_id],
@@ -137,7 +137,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                         code=code,
                         weight=WEIGHTS[code],
                         description=(
-                            f"Montant declare {declared:g} EUR vs devis {estimate:g} EUR (ecart x{ratio:.1f})."
+                            f"Declared amount {declared:g} EUR vs estimate {estimate:g} EUR (x{ratio:.1f} gap)."
                         ),
                         evidence_ids=[declared_amount_ev.evidence_id, amounts[0].evidence_id],
                     )
@@ -154,7 +154,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                     code="severity_mismatch",
                     weight=WEIGHTS["severity_mismatch"],
                     description=(
-                        f"Gravite declaree '{declared_sev}' mais gravite observee sur photo '{observed_sev}'."
+                        f"Declared severity '{declared_sev}' but severity observed on photo is '{observed_sev}'."
                     ),
                     evidence_ids=[desc_ev.evidence_id, observed.evidence_id],
                 )
@@ -167,7 +167,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                 FraudSignal(
                     code="declared_damage_not_visible",
                     weight=WEIGHTS["declared_damage_not_visible"],
-                    description=f"Les photos de la zone declaree ('{declared_area}') ne montrent pas de dommage.",
+                    description=f"Photos of the declared area ('{declared_area}') show no damage.",
                     evidence_ids=[desc_ev.evidence_id] + [e.evidence_id for e in same_area],
                 )
             )
@@ -180,7 +180,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                     code="image_estimate_zone_mismatch",
                     weight=WEIGHTS["image_estimate_zone_mismatch"],
                     description=(
-                        f"Le devis porte sur '{estimate_area}' mais les photos montrent un dommage sur "
+                        f"The estimate covers '{estimate_area}' but the photos show damage on "
                         f"{sorted(a for a in image_areas if a)}."
                     ),
                     evidence_ids=[est_zones[0].evidence_id] + [e.evidence_id for e in damaged_images],
@@ -194,7 +194,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
                 FraudSignal(
                     code="incident_soon_after_policy_start",
                     weight=WEIGHTS["incident_soon_after_policy_start"],
-                    description=f"Sinistre survenu {(incident_date - start).days} jour(s) apres le debut de la police.",
+                    description=f"Incident occurred {(incident_date - start).days} day(s) after the policy start date.",
                     evidence_ids=[date_ev.evidence_id, period_ev.evidence_id],
                 )
             )
@@ -225,7 +225,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
     )
     store.consistency = Consistency(
         status=status,
-        issues=issues + weak + contradictions + [f"Piece manquante: {m}" for m in missing],
+        issues=issues + weak + contradictions + [f"Missing evidence: {m}" for m in missing],
         missing_evidence=missing,
         contradictions=contradictions,
     )

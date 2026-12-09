@@ -1,150 +1,150 @@
-# VeriClaim - prototype de l'equipe
+# VeriClaim - team prototype
 
-Niveau vise : **intermediaire** (deux modalites + formulaire, EvidenceStore, RAG contractuel avec citations verifiees, score de fraude explicable, revue humaine), avec trois elements du niveau avance : orchestration parallele, arbitre aveugle aux pieces brutes et portail de demonstration.
+Target level: **intermediate**. It covers two modalities plus the claim form, an EvidenceStore, contract RAG with verified citations, an explainable fraud score and human review. It also includes three elements of the advanced level: parallel orchestration, an arbiter blind to raw files, and a demo review portal.
 
-## Installation et lancement
+## Setup and usage
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# Tests automatises (4 cas de reference + perturbations + tracabilite)
+# Automated tests (4 reference cases + perturbations + traceability)
 .venv/bin/python -m pytest -q
 
-# Banc d'evaluation -> results/
+# Evaluation bench -> results/
 .venv/bin/python -m eval.run_eval
 
-# Demonstration web -> http://127.0.0.1:8000
+# Web demo -> http://127.0.0.1:8000
 .venv/bin/uvicorn api.app:app --reload
 ```
 
-Aucune cle d'API, aucun service cloud et aucun telechargement de modele ne sont necessaires. Python 3.11 ou plus recent.
+No API key, cloud service or model download is needed. Requires Python 3.11 or newer.
 
 ## Architecture
 
 ```text
-Dossier (formulaire + images + devis)
-  -> validation            fichiers manquants / non supportes -> invalid_input
-  -> classification        domaine auto (regles)
-  -> specialistes en parallele (ThreadPoolExecutor)
-       form_agent          champs du formulaire
-       policy_agent        garanties, periode, franchise
-       image_agent         zone + gravite du dommage (SVG synthetiques ; backend vision enfichable)
-       document_agent      montant, date, zone du devis (texte ; PDF si pypdf present)
-  -> EvidenceStore         schema Pydantic = contracts/evidence-store.schema.json
-  -> audit                 coherence + signaux de fraude (lit uniquement l'EvidenceStore)
-  -> contract_rag          BM25 sur les clauses du contrat, decoupees par section
-  -> arbitre aveugle       regles du contrat ; recoit EvidenceStore + clauses retrouvees
-  -> validateur            rejette toute citation inexistante -> citation_invalid
-  -> lettre                projet de lettre a partir de la decision validee
+Claim (form + images + repair estimate)
+  -> validation            missing / unsupported files -> invalid_input
+  -> classification        motor domain (rules)
+  -> specialists in parallel (ThreadPoolExecutor)
+       form_agent          claim form fields
+       policy_agent        coverage, effective dates, deductible
+       image_agent         damage zone + severity (synthetic SVGs; pluggable vision backend)
+       document_agent      amount, date, zone from the estimate (text; PDF if pypdf is installed)
+  -> EvidenceStore         Pydantic schema = contracts/evidence-store.schema.json
+  -> audit                 consistency + fraud signals (reads only the EvidenceStore)
+  -> contract_rag          BM25 over contract clauses, split by section
+  -> blind arbiter         contract rules; receives EvidenceStore + retrieved clauses only
+  -> validator             rejects any citation that does not exist -> citation_invalid
+  -> letter                draft letter from the validated decision
 ```
 
-| Fichier | Role |
+| File | Role |
 | --- | --- |
-| [vericlaim/models.py](vericlaim/models.py) | Schemas Pydantic (entree, EvidenceStore, decision, etats d'erreur) |
-| [vericlaim/orchestrator.py](vericlaim/orchestrator.py) | Coordinateur deterministe, erreurs, latences |
-| [vericlaim/agents/](vericlaim/agents/) | Specialistes formulaire, police, image, document |
-| [vericlaim/audit.py](vericlaim/audit.py) | Auditeur de coherence et agregateur de fraude |
-| [vericlaim/contract.py](vericlaim/contract.py) | Index des clauses et recherche BM25 |
-| [vericlaim/arbiter.py](vericlaim/arbiter.py) | Arbitre aveugle, raisonnement cite |
-| [vericlaim/citations.py](vericlaim/citations.py) | Validateur de citations |
-| [vericlaim/perturb.py](vericlaim/perturb.py) | Generateur de perturbations (split de test) |
-| [eval/run_eval.py](eval/run_eval.py) | Banc d'evaluation et metriques |
-| [api/app.py](api/app.py), [web/index.html](web/index.html) | API FastAPI et page de demonstration |
+| [vericlaim/models.py](vericlaim/models.py) | Pydantic schemas (input, EvidenceStore, decision, error states) |
+| [vericlaim/orchestrator.py](vericlaim/orchestrator.py) | Deterministic coordinator, errors, latencies |
+| [vericlaim/agents/](vericlaim/agents/) | Form, policy, image and document specialists |
+| [vericlaim/audit.py](vericlaim/audit.py) | Consistency auditor and fraud aggregator |
+| [vericlaim/contract.py](vericlaim/contract.py) | Clause index and BM25 retrieval |
+| [vericlaim/arbiter.py](vericlaim/arbiter.py) | Blind arbiter with cited reasoning |
+| [vericlaim/citations.py](vericlaim/citations.py) | Citation validator |
+| [vericlaim/perturb.py](vericlaim/perturb.py) | Perturbation generator (test split) |
+| [eval/run_eval.py](eval/run_eval.py) | Evaluation bench and metrics |
+| [api/app.py](api/app.py), [web/index.html](web/index.html) | FastAPI API and demo page |
 
-## Regles de decision (arbitre)
+## Decision rules (arbiter)
 
-Appliquees dans cet ordre, chacune avec ses citations :
+Applied in this order. Each rule cites its sources.
 
-1. Dossier non evaluable (police inconnue, date invalide) -> revue humaine (C-03).
-2. Evenement exclu (`mechanical_failure`) -> non couvert (C-02) ; garantie non souscrite ou sinistre hors periode -> non couvert (C-01).
-3. Piece requise manquante ou inexploitable (devis, photo montrant le dommage, description) -> revue humaine, aucune conclusion de couverture (C-03).
-4. Contradiction materielle (devis anterieur au sinistre, montant declare different du devis d'un facteur > 2) ou score >= 0.50 -> revue fraude (C-01, C-04).
-5. Signal faible ou score >= 0.30 -> revue humaine (C-04).
-6. Sinon couvert : montant eligible = devis - franchise (C-01, C-05).
+1. The claim cannot be evaluated (unknown policy, invalid date) -> human review (C-03).
+2. The event is excluded (`mechanical_failure`) -> not covered (C-02). The coverage was not purchased, or the incident falls outside the policy period -> not covered (C-01).
+3. Required evidence is missing or unusable (estimate, photo showing the damage, description) -> human review, no coverage conclusion (C-03).
+4. Material contradiction (estimate dated before the incident, or declared amount differing from the estimate by a factor > 2), or score >= 0.50 -> fraud review (C-01, C-04).
+5. Weak signal, or score >= 0.30 -> human review (C-04).
+6. Otherwise covered: eligible amount = estimate - deductible (C-01, C-05).
 
-Une exclusion passe avant la revue fraude : quand rien n'est paye, les signaux sont conserves pour information mais ne bloquent pas la decision.
+An exclusion takes precedence over fraud review. When nothing would be paid, the signals are kept for information but do not block the decision.
 
-## Score de fraude
+## Fraud score
 
-Combinaison noisy-OR de signaux explicables : `score = 1 - (1 - 0.05) * prod(1 - poids)`. Chaque signal cite les `evidence_id` qu'il utilise.
+The score combines explainable signals with a noisy-OR: `score = 1 - (1 - 0.05) * prod(1 - weight)`. Each signal cites the `evidence_id`s it relies on.
 
-| Signal | Poids | Materiel (C-04) |
+| Signal | Weight | Material (C-04) |
 | --- | ---: | :---: |
-| `estimate_predates_incident` - devis anterieur au sinistre | 0.35 | oui |
-| `amount_mismatch_major` - ecart declare/devis > x2 | 0.30 | oui |
-| `amount_mismatch_minor` - ecart x1.3 a x2 | 0.10 | |
-| `severity_mismatch` - gravite declaree vs observee | 0.15 | |
-| `declared_damage_not_visible` - zone declaree intacte sur photo | 0.15 | |
-| `image_estimate_zone_mismatch` - zone du devis absente des photos | 0.15 | |
-| `estimate_unrelated_to_declared_event` - devis sans rapport avec l'evenement | 0.10 | |
-| `incident_soon_after_policy_start` - sinistre < 30 jours apres souscription | 0.10 | |
+| `estimate_predates_incident` - estimate dated before the incident | 0.35 | yes |
+| `amount_mismatch_major` - declared vs estimate gap > x2 | 0.30 | yes |
+| `amount_mismatch_minor` - gap between x1.3 and x2 | 0.10 | |
+| `severity_mismatch` - declared vs observed severity | 0.15 | |
+| `declared_damage_not_visible` - declared area intact on photo | 0.15 | |
+| `image_estimate_zone_mismatch` - estimate zone not in photos | 0.15 | |
+| `estimate_unrelated_to_declared_event` - estimate unrelated to the event | 0.10 | |
+| `incident_soon_after_policy_start` - incident < 30 days after policy start | 0.10 | |
 
-Seuils : 0.30 revue humaine, 0.50 revue fraude. Un score eleve n'est **jamais** une preuve de fraude : il oriente vers un humain. Quand des pieces manquent, le score est marque non fiable (`fraud_risk = unknown`). Les poids sont fixes a la main, pas appris : aucun jeu etiquete de fraude n'a ete utilise.
+Thresholds: 0.30 sends a claim to human review, 0.50 to fraud review. A high score is **never** proof of fraud: it only routes the claim to a human. When evidence is missing, the score is marked unreliable (`fraud_risk = unknown`). The weights are set by hand, not learned: no labelled fraud dataset was used.
 
-## Resultats
+## Results
 
-Chiffres produits par `python -m eval.run_eval` (detail dans [results/eval-report.md](results/eval-report.md) et [results/metrics.json](results/metrics.json)) :
+Numbers produced by `python -m eval.run_eval` (details in [results/eval-report.md](results/eval-report.md) and [results/metrics.json](results/metrics.json)):
 
-| Metrique | Dev (4 cas) | Perturbations (17 cas) |
+| Metric | Dev (4 cases) | Perturbations (17 cases) |
 | --- | ---: | ---: |
-| Exactitude decision | 100 % | 100 % |
-| Exactitude routage | 100 % | 100 % |
-| Clauses requises citees | 100 % | 100 % |
-| Rappel RAG des clauses requises | 100 % | 100 % |
-| Decisions avec citation invalide | 0 % | 0 % |
-| Taux de revue humaine / fraude | 50 % | 76.5 % |
-| Revue fraude precision / rappel | 1.0 / 1.0 | 1.0 / 1.0 (2 positifs) |
-| Latence moyenne / p95 par dossier | ~1.4 / ~2.9 ms | ~1.1 / ~1.4 ms |
+| Decision accuracy | 100 % | 100 % |
+| Routing accuracy | 100 % | 100 % |
+| Required clauses cited | 100 % | 100 % |
+| RAG recall of required clauses | 100 % | 100 % |
+| Decisions with an invalid citation | 0 % | 0 % |
+| Human / fraud review rate | 50 % | 76.5 % |
+| Fraud review precision / recall | 1.0 / 1.0 | 1.0 / 1.0 (2 positives) |
+| Mean / p95 latency per claim | ~1.5 / ~4 ms | ~1.1 / ~1.4 ms |
 
-Controles supplementaires :
-- extraction sur `data/sample-claim` : 100 % des champs attendus (date, montant, zone et gravite des 3 images) ;
-- arbitre aveugle : 21/21 decisions identiques apres suppression des pieces brutes ;
-- injection de citations : 42/42 decisions falsifiees (`ev-invented-proof`, `C-99`) rejetees.
+Additional checks:
+- extraction on `data/sample-claim`: 100 % of expected fields (date, amount, zone and severity of the 3 images);
+- blind arbiter: 21/21 decisions identical after deleting the raw files;
+- citation injection: 42/42 tampered decisions (`ev-invented-proof`, `C-99`) rejected.
 
-**Lecture honnete de ces chiffres.** Les regles et les labels des perturbations ont ete ecrits par la meme equipe, a partir du contrat : 100 % mesure la coherence du systeme avec ses propres specifications, pas sa performance sur des dossiers reels. Le jeu est petit (21 cas, 2 positifs fraude), donc precision et rappel de fraude ne sont pas statistiquement significatifs. Un vrai jeu de reference, cache et etiquete par un tiers, reste necessaire.
+**How to read these numbers.** The same team wrote both the rules and the perturbation labels, from the contract. So 100 % measures how consistent the system is with its own specification, not how it performs on real claims. The set is small (21 cases, 2 fraud positives), so fraud precision and recall are not statistically meaningful. A real hidden reference set, labelled by a third party, is still needed.
 
-## Etats d'erreur
+## Error states
 
-| Etat | Exemple teste |
+| State | Tested example |
 | --- | --- |
-| `invalid_input` | police inconnue (PRT-06), aucune piece (PRT-07), .docx (PRT-08), date invalide (PRT-17) |
-| `low_quality` | photo corrompue (PRT-02), document binaire (PRT-12) |
-| `extraction_failed` | PDF sans lecteur (PRT-09), photo sans modele de vision (PRT-10), devis sans montant (PRT-11) |
-| `citation_invalid` | tests d'injection ; clause citee mais non retrouvee |
-| `needs_human_review` | toute decision non automatique |
+| `invalid_input` | unknown policy (PRT-06), no attachments (PRT-07), .docx (PRT-08), invalid date (PRT-17) |
+| `low_quality` | corrupted photo (PRT-02), binary document (PRT-12) |
+| `extraction_failed` | PDF without reader (PRT-09), photo without vision model (PRT-10), estimate without amount (PRT-11) |
+| `citation_invalid` | injection tests; clause cited but not retrieved |
+| `needs_human_review` | any non-automatic decision |
 
-Le graphe va toujours jusqu'au bout : une panne d'agent devient un etat visible dans `stages` et dans `evidence_store.stage_errors`.
+The pipeline always runs to the end. An agent failure becomes a visible state in `stages` and in `evidence_store.stage_errors`.
 
-## Partie deterministe et partie probabiliste
+## Deterministic vs probabilistic
 
-Tout est deterministe dans cette version : extraction par regles, BM25, regles de decision. Le prototype ne fait aucun appel a un LLM. C'est un choix : chaque decision est reproductible et explicable. Les points d'extension prevus sont :
-- `image_agent.register_vision_backend()` pour un detecteur entraine sur VehiDE ou CarDD (photos reelles) ;
-- un LLM pour la redaction de la lettre ou de l'explication, derriere le meme validateur de citations.
+Everything is deterministic in this version: rule-based extraction, BM25 and rule-based decisions. The prototype makes no LLM calls. This is deliberate: every decision is reproducible and explainable. Planned extension points:
+- `image_agent.register_vision_backend()` for a detector trained on VehiDE or CarDD (real photos);
+- an LLM to write the letter or explanation, behind the same citation validator.
 
-## Limites connues
+## Known limitations
 
-- **Images** : seules les illustrations SVG synthetiques sont analysees (lecture des libelles et du marqueur rouge). Les photos reelles sont refusees proprement (`extraction_failed`) tant qu'aucun modele de vision n'est branche.
-- **PDF** : lus seulement si `pypdf` est installe (dependance optionnelle non installee) ; pas d'OCR.
-- **Audio** : non traite.
-- **Extraction du devis** : expressions regulieres adaptees au format synthetique ; un autre format de devis donnera `extraction_failed`.
-- **RAG** : BM25 sur 5 clauses en anglais ; pas d'encodage dense ni de reordonnanceur, pas de gestion des renvois et avenants.
-- **Support des citations** : le validateur verifie l'existence des preuves et des clauses, pas automatiquement que le texte soutient l'affirmation (controle manuel).
-- **Fraude** : poids manuels, non calibres ; pas d'historique de sinistres.
-- **Faux positifs possibles** : un devis etabli avant le sinistre peut etre une erreur de saisie de date ; une photo qui ne montre pas la zone declaree peut simplement etre mal cadree. C'est pourquoi ces cas vont en revue et ne sont jamais refuses automatiquement.
+- **Images**: only the synthetic SVG illustrations are analyzed (reading their labels and the red damage marker). Real photos are cleanly rejected (`extraction_failed`) until a vision model is plugged in.
+- **PDF**: read only if `pypdf` is installed (optional dependency, not installed); no OCR.
+- **Audio**: not handled.
+- **Estimate extraction**: regular expressions fitted to the synthetic format (which is in French); another estimate format gives `extraction_failed`.
+- **RAG**: BM25 over 5 English clauses; no dense encoder or reranker, and no handling of cross-references or endorsements.
+- **Citation support**: the validator checks that evidence and clauses exist, but does not automatically check that the text supports the statement (manual check).
+- **Fraud**: hand-set, uncalibrated weights; no claim history.
+- **Possible false positives**: an estimate dated before the incident may be a date typo; a photo that does not show the declared area may simply be badly framed. That is why these cases go to review and are never declined automatically.
 
-## Cout et latence
+## Cost and latency
 
-Aucun appel payant : cout marginal ~0 EUR par dossier, CPU uniquement. Latence ~1-3 ms par dossier sur un portable. Avec un modele de vision ou un LLM, le cout et la latence seraient domines par ces appels et devraient etre mesures par agent (le champ `latency_ms` de chaque etape le permet deja).
+No paid calls: marginal cost is about 0 EUR per claim, CPU only. Latency is about 1-4 ms per claim on a laptop. With a vision model or an LLM, cost and latency would be dominated by those calls and should be measured per agent. The `latency_ms` field of each stage already supports this.
 
-## Questions de soutenance
+## Defense questions
 
-- **Deterministe ou probabiliste ?** Tout est deterministe ; les points probabilistes futurs (vision, LLM) passent par l'EvidenceStore et le validateur.
-- **Comment l'arbitre est-il prive des pieces brutes ?** `arbiter.decide(store, clauses)` ne recoit aucun chemin de fichier ; un test supprime les fichiers puis reexecute l'arbitre (`test_arbiter_is_blind_to_raw_files`).
-- **Comment detecter une citation inventee ?** `citations.validate` : chaque `evidence_id` doit exister dans l'EvidenceStore, chaque clause dans le contrat et dans les clauses retrouvees ; sinon `citation_invalid` et revue humaine.
-- **Quels cas vont obligatoirement a un humain ?** Piece manquante ou illisible, police inconnue, contradiction materielle, signal faible, citation invalide.
-- **Qu'est-ce qui n'est pas mesure ?** Les performances sur des photos et devis reels, le soutien semantique des citations et la calibration du score de fraude.
+- **Deterministic or probabilistic?** Everything is deterministic. Future probabilistic parts (vision, LLM) will go through the EvidenceStore and the validator.
+- **How is the arbiter kept away from raw files?** `arbiter.decide(store, clauses)` receives no file path. A test deletes the files and re-runs the arbiter (`test_arbiter_is_blind_to_raw_files`).
+- **How is an invented citation detected?** `citations.validate`: every `evidence_id` must exist in the EvidenceStore, and every clause must exist in the contract and in the retrieved clauses. Otherwise the decision becomes `citation_invalid` and goes to human review.
+- **Which cases must go to a human?** Missing or unreadable evidence, unknown policy, material contradiction, weak signal, invalid citation.
+- **What is not measured?** Performance on real photos and estimates, semantic support of citations, and calibration of the fraud score.
 
-## Donnees et licences
+## Data and licenses
 
-Uniquement les donnees synthetiques du depot (`data/sample-claim`, `data/synthetic-dataset`). VehiDE (Apache 2.0) et CarDD (formulaire de licence) ne sont pas utilises dans cette version. Aucune donnee personnelle et aucun secret.
+Only the synthetic data in the repository (`data/sample-claim`, `data/synthetic-dataset`). VehiDE (Apache 2.0) and CarDD (license form) are not used in this version. No personal data and no secrets.

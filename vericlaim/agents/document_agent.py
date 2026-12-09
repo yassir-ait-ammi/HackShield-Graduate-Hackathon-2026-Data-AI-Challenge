@@ -23,10 +23,10 @@ FIELDS = {
 
 def run(path: Path, source_name: str) -> tuple[list[Evidence], list[StageReport]]:
     if not path.exists():
-        return [], [_report(StageStatus.invalid_input, "Document introuvable.", source_name)]
+        return [], [_report(StageStatus.invalid_input, "Document not found.", source_name)]
     size = path.stat().st_size
     if size == 0 or size > MAX_BYTES:
-        return [], [_report(StageStatus.low_quality, f"Document vide ou trop volumineux ({size} octets).", source_name)]
+        return [], [_report(StageStatus.low_quality, f"Document empty or too large ({size} bytes).", source_name)]
 
     text, error = _read_text(path)
     if text is None:
@@ -43,19 +43,19 @@ def _read_text(path: Path) -> tuple[str | None, str]:
         try:
             from pypdf import PdfReader  # optional dependency
         except ImportError:
-            return None, "Lecture PDF indisponible: le paquet optionnel 'pypdf' n'est pas installe."
+            return None, "PDF reading unavailable: the optional 'pypdf' package is not installed."
         try:
             reader = PdfReader(str(path))
             text = "\n".join(page.extract_text() or "" for page in reader.pages)
         except Exception as exc:
-            return None, f"PDF illisible: {exc}"
+            return None, f"Unreadable PDF: {exc}"
         if not text.strip():
-            return None, "PDF sans texte extractible (scan sans OCR?)."
+            return None, "PDF has no extractable text (scan without OCR?)."
         return text, ""
     try:
         return path.read_text(encoding="utf-8"), ""
     except UnicodeDecodeError:
-        return None, "Document illisible (encodage non texte)."
+        return None, "Unreadable document (non-text encoding)."
 
 
 def parse_estimate(text: str, source_name: str) -> tuple[list[Evidence], list[StageReport]]:
@@ -79,7 +79,7 @@ def parse_estimate(text: str, source_name: str) -> tuple[list[Evidence], list[St
                     evidence_id=f"{prefix}-amount",
                     source_type="pdf",
                     source_ref=f"{ref}#Montant total TTC",
-                    claim=f"Le devis de reparation indique un montant de {amount:g} EUR TTC.",
+                    claim=f"The repair estimate states a total of {amount:g} EUR incl. VAT.",
                     confidence=0.99,
                     attributes={"field": "estimate_amount", "amount_eur": amount, "document": ref},
                 )
@@ -95,7 +95,7 @@ def parse_estimate(text: str, source_name: str) -> tuple[list[Evidence], list[St
                     evidence_id=f"{prefix}-date",
                     source_type="pdf",
                     source_ref=f"{ref}#Date du devis",
-                    claim=f"Le devis est date du {d.isoformat()}.",
+                    claim=f"The estimate is dated {d.isoformat()}.",
                     confidence=0.99,
                     attributes={"field": "estimate_date", "estimate_date": d.isoformat(), "document": ref},
                 )
@@ -110,7 +110,7 @@ def parse_estimate(text: str, source_name: str) -> tuple[list[Evidence], list[St
                 evidence_id=f"{prefix}-zone",
                 source_type="pdf",
                 source_ref=f"{ref}#Zone",
-                claim=f"Le devis porte sur la zone: {zone_text}.",
+                claim=f"The estimate covers the zone: {zone_text}.",
                 confidence=0.95,
                 attributes={
                     "field": "estimate_zone",
@@ -125,10 +125,10 @@ def parse_estimate(text: str, source_name: str) -> tuple[list[Evidence], list[St
     if not any(e.attributes.get("field") == "estimate_amount" for e in evidences):
         status = StageStatus.extraction_failed if evidences else StageStatus.low_quality
         reports.append(
-            _report(status, "Montant total introuvable dans le document (extraction partielle).", source_name)
+            _report(status, "Total amount not found in the document (partial extraction).", source_name)
         )
     else:
-        reports.append(_report(StageStatus.ok, f"{len(evidences)} champ(s) extrait(s) du devis.", source_name))
+        reports.append(_report(StageStatus.ok, f"{len(evidences)} field(s) extracted from the estimate.", source_name))
 
     if "reference" in values and evidences:
         evidences[0].attributes["reference"] = values["reference"]

@@ -77,13 +77,13 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
 
     # 1. Not evaluable --------------------------------------------------------
     if not (type_ev and date_ev and coverage_ev):
-        absent = [n for n, e in [("type", type_ev), ("date", date_ev), ("police", coverage_ev)] if not e]
+        absent = [n for n, e in [("type", type_ev), ("date", date_ev), ("policy", coverage_ev)] if not e]
         b.say(
-            f"Le dossier ne peut pas etre evalue: element(s) indispensable(s) absent(s) ({', '.join(absent)}).",
+            f"The claim cannot be evaluated: required element(s) missing ({', '.join(absent)}).",
             b.ev("ev-form-incident-type"), b.ev("ev-form-incident-date"), b.ev("ev-policy-coverage"), b.clause("C-03"),
         )
         return record("undetermined", "human_review", 0.5,
-                      "Dossier incomplet ou invalide: transmission a un gestionnaire.")
+                      "Incomplete or invalid claim: referred to a claims handler.")
 
     incident_type = type_ev.attributes["incident_type"]
     incident_date = date.fromisoformat(date_ev.attributes["incident_date"])
@@ -92,37 +92,37 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
     # 2. Exclusions and policy scope -----------------------------------------
     if incident_type in EXCLUSION_CLAUSE:
         cid = EXCLUSION_CLAUSE[incident_type]
-        b.say(f"Le sinistre declare est de type '{incident_type}'.", type_ev.evidence_id)
-        b.say(f"La clause {cid} exclut ce type d'evenement de la garantie collision.", b.clause(cid))
-        b.say("La police ne liste pas de garantie applicable a cet evenement.", coverage_ev.evidence_id)
+        b.say(f"The declared incident type is '{incident_type}'.", type_ev.evidence_id)
+        b.say(f"Clause {cid} excludes this type of event from collision coverage.", b.clause(cid))
+        b.say("The policy lists no coverage applicable to this event.", coverage_ev.evidence_id)
         if fraud.details:
             b.say(
-                "Des signaux faibles sont presents mais aucun paiement n'est en jeu; ils sont conserves pour information.",
+                "Weak signals are present but no payment is at stake; they are kept for information.",
                 *sorted({i for s in fraud.details for i in s.evidence_ids}),
             )
         conf = min(type_ev.confidence, coverage_ev.confidence) * 0.95
         return record("not_covered", "automatic", conf,
-                      f"Sinistre non couvert: evenement de type '{incident_type}' exclu par la clause {cid}.", 0.0)
+                      f"Claim not covered: '{incident_type}' events are excluded by clause {cid}.", 0.0)
 
     needed = COVERAGE_FOR_TYPE.get(incident_type, "unknown")
     if needed == "unknown":
-        b.say(f"Type de sinistre '{incident_type}' non reconnu par le referentiel.", type_ev.evidence_id, b.clause("C-03"))
-        return record("undetermined", "human_review", 0.4, "Type de sinistre inconnu: revue humaine.")
+        b.say(f"Incident type '{incident_type}' is not recognized by the taxonomy.", type_ev.evidence_id, b.clause("C-03"))
+        return record("undetermined", "human_review", 0.4, "Unknown incident type: human review.")
     if needed not in coverage:
-        b.say(f"Le sinistre de type '{incident_type}' releve de la garantie '{needed}'.", type_ev.evidence_id, b.clause("C-01"))
-        b.say(f"La police ne comporte pas la garantie '{needed}'.", coverage_ev.evidence_id)
+        b.say(f"A '{incident_type}' incident falls under the '{needed}' coverage.", type_ev.evidence_id, b.clause("C-01"))
+        b.say(f"The policy does not include '{needed}' coverage.", coverage_ev.evidence_id)
         return record("not_covered", "automatic", 0.95,
-                      f"Sinistre non couvert: la garantie '{needed}' n'est pas souscrite.", 0.0)
+                      f"Claim not covered: '{needed}' coverage was not purchased.", 0.0)
 
     if period_ev and period_ev.attributes.get("effective_from"):
         start = date.fromisoformat(period_ev.attributes["effective_from"])
         end = date.fromisoformat(period_ev.attributes["effective_to"])
         if not (start <= incident_date <= end):
-            b.say(f"Le sinistre date du {incident_date}.", date_ev.evidence_id)
-            b.say(f"La police n'est en vigueur que du {start} au {end}.", period_ev.evidence_id)
-            b.say("La clause C-01 exige que le sinistre survienne pendant la periode de validite.", b.clause("C-01"))
+            b.say(f"The incident occurred on {incident_date}.", date_ev.evidence_id)
+            b.say(f"The policy is only in force from {start} to {end}.", period_ev.evidence_id)
+            b.say("Clause C-01 requires the incident to occur within the policy effective dates.", b.clause("C-01"))
             return record("not_covered", "automatic", 0.95,
-                          "Sinistre non couvert: survenu hors de la periode de validite de la police.", 0.0)
+                          "Claim not covered: the incident occurred outside the policy effective dates.", 0.0)
 
     # 3. Missing or unusable evidence ----------------------------------------
     consistency = store.consistency
@@ -131,39 +131,39 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
     if consistency.missing_evidence or unusable:
         if consistency.missing_evidence:
             b.say(
-                "Pieces manquantes ou insuffisantes: " + ", ".join(consistency.missing_evidence) + ".",
+                "Missing or insufficient evidence: " + ", ".join(consistency.missing_evidence) + ".",
                 b.clause("C-03"),
             )
         for err in unusable:
-            b.say(f"Piece inexploitable ({err.status.value}): {err.message}", b.clause("C-03"))
+            b.say(f"Unusable attachment ({err.status.value}): {err.message}", b.clause("C-03"))
         b.say(
-            "Une piece manquante ne prouve pas une fraude; aucune conclusion de couverture n'est tiree.",
+            "Missing evidence does not prove fraud; no coverage conclusion is drawn.",
             b.clause("C-03"),
             *[s.evidence_ids[0] for s in fraud.details][:3],
         )
         return record("undetermined", "human_review", 0.6,
-                      "Elements de preuve insuffisants: transmission en revue humaine (clause C-03).")
+                      "Insufficient evidence: referred to human review (clause C-03).")
 
     # 4. Material contradictions / high risk ---------------------------------
     if consistency.contradictions or fraud.score >= FRAUD_REVIEW_THRESHOLD:
         for s in fraud.details:
             b.say(f"Signal '{s.code}': {s.description}", *s.evidence_ids)
         b.say(
-            "Ces contradictions imposent une revue fraude; un signal n'est pas a lui seul une preuve de fraude.",
+            "These contradictions require a fraud review; a signal alone is not proof of fraud.",
             b.clause("C-04"),
         )
-        b.say("La couverture collision suppose des dommages coherents avec l'evenement declare.", b.clause("C-01"))
+        b.say("Collision coverage requires damage consistent with the declared event.", b.clause("C-01"))
         return record("undetermined", "fraud_review", 0.7,
-                      f"Contradictions materielles detectees (score de risque {fraud.score:.2f}): "
-                      "revue fraude par un gestionnaire, sans conclusion automatique.")
+                      f"Material contradictions detected (risk score {fraud.score:.2f}): "
+                      "fraud review by a claims handler, no automatic conclusion.")
 
     # 5. Remaining doubt -----------------------------------------------------
     if fraud.score >= HUMAN_REVIEW_THRESHOLD or consistency.status != "consistent":
         for s in fraud.details:
-            b.say(f"Signal faible '{s.code}': {s.description}", *s.evidence_ids)
-        b.say("Les incoherences restantes justifient une verification humaine.", b.clause("C-04"))
+            b.say(f"Weak signal '{s.code}': {s.description}", *s.evidence_ids)
+        b.say("The remaining inconsistencies justify a human check.", b.clause("C-04"))
         return record("undetermined", "human_review", 0.6,
-                      "Doutes residuels sur la coherence du dossier: revue humaine.")
+                      "Residual doubts about claim consistency: human review.")
 
     # 6. Covered -------------------------------------------------------------
     amount_ev = store.by_attr(field="estimate_amount")[0]
@@ -173,19 +173,19 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
     deductible = float(deductible_ev.attributes["deductible_eur"]) if deductible_ev else 0.0
     eligible = max(0.0, estimate - deductible)
 
-    b.say(f"Sinistre de type collision survenu le {incident_date}, garantie collision souscrite.",
+    b.say(f"Collision incident on {incident_date}; collision coverage is in place.",
           date_ev.evidence_id, type_ev.evidence_id, coverage_ev.evidence_id, period_ev.evidence_id if period_ev else None)
-    b.say("Les photos confirment un dommage coherent avec l'evenement declare.",
+    b.say("The photos confirm damage consistent with the declared event.",
           *[e.evidence_id for e in damaged], b.ev("ev-form-description"), b.clause("C-01"))
-    b.say(f"Le devis de reparation s'eleve a {estimate:g} EUR.", amount_ev.evidence_id)
-    b.say(f"La franchise de {deductible:g} EUR est deduite: montant eligible {eligible:g} EUR.",
+    b.say(f"The repair estimate amounts to {estimate:g} EUR.", amount_ev.evidence_id)
+    b.say(f"The {deductible:g} EUR deductible is subtracted: eligible amount {eligible:g} EUR.",
           b.ev("ev-policy-deductible"), b.clause("C-05"))
 
     used = [amount_ev, coverage_ev, date_ev, *damaged]
     confidence = min(e.confidence for e in used) * (1 - fraud.score / 2)
     return record(
         "covered", "automatic", confidence,
-        f"Collision couverte. Le montant eligible est le devis de {estimate:g} EUR moins la franchise de "
-        f"{deductible:g} EUR, soit {eligible:g} EUR.",
+        f"Collision covered. The eligible amount is the {estimate:g} EUR estimate minus the "
+        f"{deductible:g} EUR deductible, i.e. {eligible:g} EUR.",
         eligible,
     )

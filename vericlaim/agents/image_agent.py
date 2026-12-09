@@ -46,10 +46,10 @@ RASTER_MAGIC = {
 def run(path: Path, source_name: str) -> tuple[list[Evidence], list[StageReport]]:
     ev_id = f"ev-image-{slug(Path(source_name).stem)}"
     if not path.exists():
-        return [], [_report(StageStatus.invalid_input, "Fichier image introuvable.", source_name)]
+        return [], [_report(StageStatus.invalid_input, "Image file not found.", source_name)]
     size = path.stat().st_size
     if size == 0 or size > MAX_BYTES:
-        return [], [_report(StageStatus.low_quality, f"Image vide ou trop volumineuse ({size} octets).", source_name)]
+        return [], [_report(StageStatus.low_quality, f"Image empty or too large ({size} bytes).", source_name)]
 
     if path.suffix.lower() == ".svg":
         return _read_svg(path, source_name, ev_id)
@@ -64,12 +64,12 @@ def _read_svg(path: Path, source_name: str, ev_id: str):
     try:
         root = ET.fromstring(path.read_bytes())
     except ET.ParseError as exc:
-        return [], [_report(StageStatus.low_quality, f"Image SVG illisible: {exc}", source_name)]
+        return [], [_report(StageStatus.low_quality, f"Unreadable SVG image: {exc}", source_name)]
 
     texts = [t.strip() for t in root.itertext() if t and t.strip()]
     text = " ".join(texts)
     if not text:
-        return [], [_report(StageStatus.low_quality, "Image sans contenu exploitable.", source_name)]
+        return [], [_report(StageStatus.low_quality, "Image has no usable content.", source_name)]
 
     width = float(root.get("width", 0) or 0)
     height = float(root.get("height", 0) or 0)
@@ -87,17 +87,17 @@ def _read_svg(path: Path, source_name: str, ev_id: str):
 
     if has_marker and not says_no_damage:
         severity = "minor" if ratio < 0.01 else "moderate" if ratio < 0.05 else "severe"
-        claim = f"L'image montre un dommage ({severity}) sur la zone '{zone or 'non identifiee'}'."
+        claim = f"The image shows {severity} damage on zone '{zone or 'unidentified'}'."
         confidence = 0.9 if zone else 0.7
     elif says_no_damage and not has_marker:
         severity = "none"
-        claim = f"L'image ne montre pas de dommage notable sur la zone '{zone or 'non identifiee'}'."
+        claim = f"The image shows no notable damage on zone '{zone or 'unidentified'}'."
         confidence = 0.88
     else:
         return [], [
             _report(
                 StageStatus.low_quality,
-                "Signaux contradictoires dans l'image (marqueur de dommage et mention 'sans dommage').",
+                "Contradictory signals in the image (damage marker and 'no damage' label).",
                 source_name,
             )
         ]
@@ -116,7 +116,7 @@ def _read_svg(path: Path, source_name: str, ev_id: str):
             "backend": "svg-synthetic",
         },
     )
-    return [evidence], [_report(StageStatus.ok, f"Image analysee ({severity}).", source_name)]
+    return [evidence], [_report(StageStatus.ok, f"Image analyzed ({severity}).", source_name)]
 
 
 def _bbox_area(el: ET.Element) -> float:
@@ -141,26 +141,26 @@ def _read_raster(path: Path, source_name: str, ev_id: str):
     head = path.read_bytes()[:12]
     fmt = next((name for magic, name in RASTER_MAGIC.items() if head.startswith(magic)), None)
     if fmt is None:
-        return [], [_report(StageStatus.low_quality, "Fichier image corrompu ou format non reconnu.", source_name)]
+        return [], [_report(StageStatus.low_quality, "Corrupted image file or unrecognized format.", source_name)]
     if _vision_backend is None:
         return [], [
             _report(
                 StageStatus.extraction_failed,
-                f"Photo {fmt} recue mais aucun modele de vision n'est configure.",
+                f"{fmt} photo received but no vision model is configured.",
                 source_name,
             )
         ]
     try:
         result = _vision_backend(path)
     except Exception as exc:  # backend failure must stay observable
-        return [], [_report(StageStatus.extraction_failed, f"Echec du modele de vision: {exc}", source_name)]
+        return [], [_report(StageStatus.extraction_failed, f"Vision model failure: {exc}", source_name)]
     zone, severity = result.get("zone"), result.get("severity", "unknown")
     evidence = Evidence(
         evidence_id=ev_id,
         source_type="image",
         source_ref=f"{source_name}#{slug(zone) if zone else 'full'}",
-        claim=f"Le modele de vision detecte un dommage ({severity}) sur '{zone or 'non identifiee'}'.",
+        claim=f"The vision model detects {severity} damage on '{zone or 'unidentified'}'.",
         confidence=float(result.get("confidence", 0.5)),
         attributes={"zone": zone, "area": area_of(zone) if zone else None, "severity": severity, "backend": "vision"},
     )
-    return [evidence], [_report(StageStatus.ok, "Photo analysee par le modele de vision.", source_name)]
+    return [evidence], [_report(StageStatus.ok, "Photo analyzed by the vision model.", source_name)]

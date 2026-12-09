@@ -4,65 +4,65 @@
     {
       "stage": "validation",
       "status": "ok",
-      "message": "2 piece(s) jointe(s) valide(s).",
+      "message": "2 valid attachment(s).",
       "source_ref": null,
-      "latency_ms": 0.135
+      "latency_ms": 0.139
     },
     {
       "stage": "classification",
       "status": "ok",
-      "message": "Domaine 'auto', chaine automobile (type 'collision').",
+      "message": "Domain 'auto', motor pipeline (type 'collision').",
       "source_ref": null,
       "latency_ms": 0.0
     },
     {
       "stage": "form_agent",
       "status": "ok",
-      "message": "4 champ(s) lu(s).",
+      "message": "4 field(s) read.",
       "source_ref": null,
-      "latency_ms": 0.037
+      "latency_ms": 0.032
     },
     {
       "stage": "policy_agent",
       "status": "ok",
-      "message": "Police chargee.",
+      "message": "Policy loaded.",
       "source_ref": "policies#POL-SYN-AUTO-001",
-      "latency_ms": 0.016
+      "latency_ms": 0.013
     },
     {
       "stage": "image_agent",
       "status": "ok",
-      "message": "Image analysee (moderate).",
+      "message": "Image analyzed (moderate).",
       "source_ref": "damage-left-side.svg",
-      "latency_ms": 0.572
+      "latency_ms": 0.304
     },
     {
       "stage": "document_agent",
       "status": "extraction_failed",
-      "message": "Montant total introuvable dans le document (extraction partielle).",
+      "message": "Total amount not found in the document (partial extraction).",
       "source_ref": "estimate-no-amount.txt",
-      "latency_ms": 0.187
+      "latency_ms": 0.339
     },
     {
       "stage": "audit",
       "status": "ok",
-      "message": "Coherence 'ambiguous', score fraude 0.05.",
+      "message": "Consistency 'ambiguous', fraud score 0.05.",
       "source_ref": null,
-      "latency_ms": 0.039
+      "latency_ms": 0.037
     },
     {
       "stage": "contract_rag",
       "status": "ok",
-      "message": "Clauses retrouvees: C-01, C-02, C-03, C-04, C-05",
+      "message": "Retrieved clauses: C-01, C-02, C-03, C-04, C-05",
       "source_ref": null,
-      "latency_ms": 0.225
+      "latency_ms": 0.217
     },
     {
       "stage": "arbiter",
       "status": "needs_human_review",
       "message": "undetermined / human_review",
       "source_ref": null,
-      "latency_ms": 0.024
+      "latency_ms": 0.021
     }
   ],
   "evidence_store": {
@@ -73,7 +73,7 @@
         "evidence_id": "ev-form-incident-date",
         "source_type": "form",
         "source_ref": "claim#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "claim": "The declared incident date is 2026-11-17.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_date",
@@ -84,7 +84,7 @@
         "evidence_id": "ev-form-incident-type",
         "source_type": "form",
         "source_ref": "claim#/incident/type",
-        "claim": "Le type de sinistre declare est 'collision'.",
+        "claim": "The declared incident type is 'collision'.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_type",
@@ -95,7 +95,7 @@
         "evidence_id": "ev-form-description",
         "source_type": "form",
         "source_ref": "claim#/incident/description",
-        "claim": "Description declaree: \"Lateral impact while parking.\"",
+        "claim": "Declared description: \"Lateral impact while parking.\"",
         "confidence": 1.0,
         "attributes": {
           "field": "description",
@@ -107,7 +107,7 @@
         "evidence_id": "ev-form-declared-amount",
         "source_type": "form",
         "source_ref": "claim#/estimated_amount_eur",
-        "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+        "claim": "The amount estimated by the policyholder is 1850 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "declared_amount",
@@ -118,7 +118,7 @@
         "evidence_id": "ev-policy-coverage",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/coverage",
-        "claim": "La police POL-SYN-AUTO-001 couvre: collision_damage, theft, glass.",
+        "claim": "Policy POL-SYN-AUTO-001 covers: collision_damage, theft, glass.",
         "confidence": 1.0,
         "attributes": {
           "field": "coverage",
@@ -134,7 +134,7 @@
         "evidence_id": "ev-policy-deductible",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/deductible_eur",
-        "claim": "La franchise de la police est de 300 EUR.",
+        "claim": "The policy deductible is 300 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "deductible",
@@ -145,7 +145,7 @@
         "evidence_id": "ev-policy-period",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/effective_dates",
-        "claim": "La police est en vigueur du 2026-01-01 au 2026-12-31.",
+        "claim": "The policy is in force from 2026-01-01 to 2026-12-31.",
         "confidence": 1.0,
         "attributes": {
           "field": "period",
@@ -157,7 +157,7 @@
         "evidence_id": "ev-image-damage-left-side",
         "source_type": "image",
         "source_ref": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone 'portiere avant gauche'.",
+        "claim": "The image shows moderate damage on zone 'portiere avant gauche'.",
         "confidence": 0.9,
         "attributes": {
           "zone": "portiere avant gauche",
@@ -171,7 +171,7 @@
         "evidence_id": "ev-doc-estimate-no-amount-date",
         "source_type": "pdf",
         "source_ref": "estimate-no-amount.txt#Date du devis",
-        "claim": "Le devis est date du 2026-11-18.",
+        "claim": "The estimate is dated 2026-11-18.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_date",
@@ -184,7 +184,7 @@
         "evidence_id": "ev-doc-estimate-no-amount-zone",
         "source_type": "pdf",
         "source_ref": "estimate-no-amount.txt#Zone",
-        "claim": "Le devis porte sur la zone: portiere avant gauche.",
+        "claim": "The estimate covers the zone: portiere avant gauche.",
         "confidence": 0.95,
         "attributes": {
           "field": "estimate_zone",
@@ -204,11 +204,11 @@
     "consistency": {
       "status": "ambiguous",
       "issues": [
-        "document_agent: Montant total introuvable dans le document (extraction partielle). (estimate-no-amount.txt)",
-        "Piece manquante: devis de reparation exploitable"
+        "document_agent: Total amount not found in the document (partial extraction). (estimate-no-amount.txt)",
+        "Missing evidence: usable repair estimate"
       ],
       "missing_evidence": [
-        "devis de reparation exploitable"
+        "usable repair estimate"
       ],
       "contradictions": []
     },
@@ -216,9 +216,9 @@
       {
         "stage": "document_agent",
         "status": "extraction_failed",
-        "message": "Montant total introuvable dans le document (extraction partielle).",
+        "message": "Total amount not found in the document (partial extraction).",
         "source_ref": "estimate-no-amount.txt",
-        "latency_ms": 0.187
+        "latency_ms": 0.339
       }
     ]
   },
@@ -272,22 +272,22 @@
     ],
     "confidence": 0.6,
     "needs_human_review": true,
-    "explanation": "Elements de preuve insuffisants: transmission en revue humaine (clause C-03).",
+    "explanation": "Insufficient evidence: referred to human review (clause C-03).",
     "reasoning": [
       {
-        "statement": "Pieces manquantes ou insuffisantes: devis de reparation exploitable.",
+        "statement": "Missing or insufficient evidence: usable repair estimate.",
         "citations": [
           "C-03"
         ]
       },
       {
-        "statement": "Piece inexploitable (extraction_failed): Montant total introuvable dans le document (extraction partielle).",
+        "statement": "Unusable attachment (extraction_failed): Total amount not found in the document (partial extraction).",
         "citations": [
           "C-03"
         ]
       },
       {
-        "statement": "Une piece manquante ne prouve pas une fraude; aucune conclusion de couverture n'est tiree.",
+        "statement": "Missing evidence does not prove fraud; no coverage conclusion is drawn.",
         "citations": [
           "C-03"
         ]
@@ -296,6 +296,6 @@
     "status": "needs_human_review",
     "validation_errors": []
   },
-  "letter": "Objet : votre declaration de sinistre PRT-11\n\nMadame, Monsieur,\n\nVotre dossier necessite un examen complementaire par un gestionnaire. Aucune decision n'a encore ete prise. Nous reviendrons vers vous rapidement, et pourrons vous demander des pieces complementaires.\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
-  "latency_ms": 1.382
+  "letter": "Subject: your claim PRT-11\n\nDear Policyholder,\n\nYour claim requires further review by a claims handler. No decision has been made yet. We will contact you shortly and may ask you for additional documents.\n\nKind regards,\nClaims Department - VeriClaim Mutual (fictitious)\n\nSynthetic document generated by a research prototype (VeriClaim Mutual is fictitious). It is not a real insurance decision.\n",
+  "latency_ms": 1.072
 }

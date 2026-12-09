@@ -4,65 +4,65 @@
     {
       "stage": "validation",
       "status": "ok",
-      "message": "2 piece(s) jointe(s) valide(s).",
+      "message": "2 valid attachment(s).",
       "source_ref": null,
-      "latency_ms": 0.134
+      "latency_ms": 0.189
     },
     {
       "stage": "classification",
       "status": "ok",
-      "message": "Domaine 'auto', chaine automobile (type 'collision').",
+      "message": "Domain 'auto', motor pipeline (type 'collision').",
       "source_ref": null,
       "latency_ms": 0.0
     },
     {
       "stage": "form_agent",
       "status": "ok",
-      "message": "4 champ(s) lu(s).",
+      "message": "4 field(s) read.",
       "source_ref": null,
-      "latency_ms": 0.048
+      "latency_ms": 0.059
     },
     {
       "stage": "policy_agent",
       "status": "ok",
-      "message": "Police chargee.",
+      "message": "Policy loaded.",
       "source_ref": "policies#POL-SYN-AUTO-003",
-      "latency_ms": 0.016
+      "latency_ms": 0.024
     },
     {
       "stage": "image_agent",
       "status": "ok",
-      "message": "Image analysee (moderate).",
+      "message": "Image analyzed (moderate).",
       "source_ref": "damage-left-side.svg",
-      "latency_ms": 0.346
+      "latency_ms": 0.616
     },
     {
       "stage": "document_agent",
       "status": "ok",
-      "message": "3 champ(s) extrait(s) du devis.",
+      "message": "3 field(s) extracted from the estimate.",
       "source_ref": "repair-estimate.txt",
-      "latency_ms": 0.416
+      "latency_ms": 0.645
     },
     {
       "stage": "audit",
       "status": "ok",
-      "message": "Coherence 'inconsistent', score fraude 0.63.",
+      "message": "Consistency 'inconsistent', fraud score 0.63.",
       "source_ref": null,
-      "latency_ms": 0.057
+      "latency_ms": 0.082
     },
     {
       "stage": "contract_rag",
       "status": "ok",
-      "message": "Clauses retrouvees: C-01, C-02, C-04, C-05",
+      "message": "Retrieved clauses: C-01, C-02, C-04, C-05",
       "source_ref": null,
-      "latency_ms": 0.233
+      "latency_ms": 0.357
     },
     {
       "stage": "arbiter",
       "status": "needs_human_review",
       "message": "undetermined / fraud_review",
       "source_ref": null,
-      "latency_ms": 0.033
+      "latency_ms": 0.045
     }
   ],
   "evidence_store": {
@@ -73,7 +73,7 @@
         "evidence_id": "ev-form-incident-date",
         "source_type": "form",
         "source_ref": "claim#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-25.",
+        "claim": "The declared incident date is 2026-11-25.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_date",
@@ -84,7 +84,7 @@
         "evidence_id": "ev-form-incident-type",
         "source_type": "form",
         "source_ref": "claim#/incident/type",
-        "claim": "Le type de sinistre declare est 'collision'.",
+        "claim": "The declared incident type is 'collision'.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_type",
@@ -95,7 +95,7 @@
         "evidence_id": "ev-form-description",
         "source_type": "form",
         "source_ref": "claim#/incident/description",
-        "claim": "Description declaree: \"Major damage reported after an alleged overnight incident.\"",
+        "claim": "Declared description: \"Major damage reported after an alleged overnight incident.\"",
         "confidence": 1.0,
         "attributes": {
           "field": "description",
@@ -107,7 +107,7 @@
         "evidence_id": "ev-form-declared-amount",
         "source_type": "form",
         "source_ref": "claim#/estimated_amount_eur",
-        "claim": "Le montant estime declare par l'assure est de 9800 EUR.",
+        "claim": "The amount estimated by the policyholder is 9800 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "declared_amount",
@@ -118,7 +118,7 @@
         "evidence_id": "ev-policy-coverage",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-003/coverage",
-        "claim": "La police POL-SYN-AUTO-003 couvre: collision_damage.",
+        "claim": "Policy POL-SYN-AUTO-003 covers: collision_damage.",
         "confidence": 1.0,
         "attributes": {
           "field": "coverage",
@@ -132,7 +132,7 @@
         "evidence_id": "ev-policy-deductible",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-003/deductible_eur",
-        "claim": "La franchise de la police est de 750 EUR.",
+        "claim": "The policy deductible is 750 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "deductible",
@@ -143,7 +143,7 @@
         "evidence_id": "ev-policy-period",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-003/effective_dates",
-        "claim": "La police est en vigueur du 2026-06-01 au 2026-12-31.",
+        "claim": "The policy is in force from 2026-06-01 to 2026-12-31.",
         "confidence": 1.0,
         "attributes": {
           "field": "period",
@@ -155,7 +155,7 @@
         "evidence_id": "ev-image-damage-left-side",
         "source_type": "image",
         "source_ref": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone 'portiere avant gauche'.",
+        "claim": "The image shows moderate damage on zone 'portiere avant gauche'.",
         "confidence": 0.9,
         "attributes": {
           "zone": "portiere avant gauche",
@@ -169,7 +169,7 @@
         "evidence_id": "ev-doc-repair-estimate-amount",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Montant total TTC",
-        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "claim": "The repair estimate states a total of 1850 EUR incl. VAT.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_amount",
@@ -182,7 +182,7 @@
         "evidence_id": "ev-doc-repair-estimate-date",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Date du devis",
-        "claim": "Le devis est date du 2026-11-18.",
+        "claim": "The estimate is dated 2026-11-18.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_date",
@@ -194,7 +194,7 @@
         "evidence_id": "ev-doc-repair-estimate-zone",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Zone",
-        "claim": "Le devis porte sur la zone: aile avant gauche et portiere avant gauche.",
+        "claim": "The estimate covers the zone: aile avant gauche et portiere avant gauche.",
         "confidence": 0.95,
         "attributes": {
           "field": "estimate_zone",
@@ -208,15 +208,15 @@
     "fraud": {
       "score": 0.633,
       "signals": [
-        "estimate_predates_incident: Le devis (2026-11-18) est anterieur a la date declaree du sinistre (2026-11-25). [ev-doc-repair-estimate-date, ev-form-incident-date]",
-        "amount_mismatch_major: Montant declare 9800 EUR vs devis 1850 EUR (ecart x5.3). [ev-form-declared-amount, ev-doc-repair-estimate-amount]",
-        "severity_mismatch: Gravite declaree 'major' mais gravite observee sur photo 'moderate'. [ev-form-description, ev-image-damage-left-side]"
+        "estimate_predates_incident: The estimate (2026-11-18) predates the declared incident date (2026-11-25). [ev-doc-repair-estimate-date, ev-form-incident-date]",
+        "amount_mismatch_major: Declared amount 9800 EUR vs estimate 1850 EUR (x5.3 gap). [ev-form-declared-amount, ev-doc-repair-estimate-amount]",
+        "severity_mismatch: Declared severity 'major' but severity observed on photo is 'moderate'. [ev-form-description, ev-image-damage-left-side]"
       ],
       "details": [
         {
           "code": "estimate_predates_incident",
           "weight": 0.35,
-          "description": "Le devis (2026-11-18) est anterieur a la date declaree du sinistre (2026-11-25).",
+          "description": "The estimate (2026-11-18) predates the declared incident date (2026-11-25).",
           "evidence_ids": [
             "ev-doc-repair-estimate-date",
             "ev-form-incident-date"
@@ -225,7 +225,7 @@
         {
           "code": "amount_mismatch_major",
           "weight": 0.3,
-          "description": "Montant declare 9800 EUR vs devis 1850 EUR (ecart x5.3).",
+          "description": "Declared amount 9800 EUR vs estimate 1850 EUR (x5.3 gap).",
           "evidence_ids": [
             "ev-form-declared-amount",
             "ev-doc-repair-estimate-amount"
@@ -234,7 +234,7 @@
         {
           "code": "severity_mismatch",
           "weight": 0.15,
-          "description": "Gravite declaree 'major' mais gravite observee sur photo 'moderate'.",
+          "description": "Declared severity 'major' but severity observed on photo is 'moderate'.",
           "evidence_ids": [
             "ev-form-description",
             "ev-image-damage-left-side"
@@ -246,14 +246,14 @@
     "consistency": {
       "status": "inconsistent",
       "issues": [
-        "Gravite declaree 'major' mais gravite observee sur photo 'moderate'.",
-        "Le devis (2026-11-18) est anterieur a la date declaree du sinistre (2026-11-25).",
-        "Montant declare 9800 EUR vs devis 1850 EUR (ecart x5.3)."
+        "Declared severity 'major' but severity observed on photo is 'moderate'.",
+        "The estimate (2026-11-18) predates the declared incident date (2026-11-25).",
+        "Declared amount 9800 EUR vs estimate 1850 EUR (x5.3 gap)."
       ],
       "missing_evidence": [],
       "contradictions": [
-        "Le devis (2026-11-18) est anterieur a la date declaree du sinistre (2026-11-25).",
-        "Montant declare 9800 EUR vs devis 1850 EUR (ecart x5.3)."
+        "The estimate (2026-11-18) predates the declared incident date (2026-11-25).",
+        "Declared amount 9800 EUR vs estimate 1850 EUR (x5.3 gap)."
       ]
     },
     "stage_errors": []
@@ -312,37 +312,37 @@
     ],
     "confidence": 0.7,
     "needs_human_review": true,
-    "explanation": "Contradictions materielles detectees (score de risque 0.63): revue fraude par un gestionnaire, sans conclusion automatique.",
+    "explanation": "Material contradictions detected (risk score 0.63): fraud review by a claims handler, no automatic conclusion.",
     "reasoning": [
       {
-        "statement": "Signal 'estimate_predates_incident': Le devis (2026-11-18) est anterieur a la date declaree du sinistre (2026-11-25).",
+        "statement": "Signal 'estimate_predates_incident': The estimate (2026-11-18) predates the declared incident date (2026-11-25).",
         "citations": [
           "ev-doc-repair-estimate-date",
           "ev-form-incident-date"
         ]
       },
       {
-        "statement": "Signal 'amount_mismatch_major': Montant declare 9800 EUR vs devis 1850 EUR (ecart x5.3).",
+        "statement": "Signal 'amount_mismatch_major': Declared amount 9800 EUR vs estimate 1850 EUR (x5.3 gap).",
         "citations": [
           "ev-form-declared-amount",
           "ev-doc-repair-estimate-amount"
         ]
       },
       {
-        "statement": "Signal 'severity_mismatch': Gravite declaree 'major' mais gravite observee sur photo 'moderate'.",
+        "statement": "Signal 'severity_mismatch': Declared severity 'major' but severity observed on photo is 'moderate'.",
         "citations": [
           "ev-form-description",
           "ev-image-damage-left-side"
         ]
       },
       {
-        "statement": "Ces contradictions imposent une revue fraude; un signal n'est pas a lui seul une preuve de fraude.",
+        "statement": "These contradictions require a fraud review; a signal alone is not proof of fraud.",
         "citations": [
           "C-04"
         ]
       },
       {
-        "statement": "La couverture collision suppose des dommages coherents avec l'evenement declare.",
+        "statement": "Collision coverage requires damage consistent with the declared event.",
         "citations": [
           "C-01"
         ]
@@ -351,6 +351,6 @@
     "status": "needs_human_review",
     "validation_errors": []
   },
-  "letter": "Objet : votre declaration de sinistre CLM-SYN-003\n\nMadame, Monsieur,\n\nVotre dossier necessite un examen complementaire par un gestionnaire. Aucune decision n'a encore ete prise. Nous reviendrons vers vous rapidement, et pourrons vous demander des pieces complementaires.\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
-  "latency_ms": 1.234
+  "letter": "Subject: your claim CLM-SYN-003\n\nDear Policyholder,\n\nYour claim requires further review by a claims handler. No decision has been made yet. We will contact you shortly and may ask you for additional documents.\n\nKind regards,\nClaims Department - VeriClaim Mutual (fictitious)\n\nSynthetic document generated by a research prototype (VeriClaim Mutual is fictitious). It is not a real insurance decision.\n",
+  "latency_ms": 4.972
 }

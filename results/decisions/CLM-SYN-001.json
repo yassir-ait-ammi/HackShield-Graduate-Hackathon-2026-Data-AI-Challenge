@@ -4,65 +4,65 @@
     {
       "stage": "validation",
       "status": "ok",
-      "message": "2 piece(s) jointe(s) valide(s).",
+      "message": "2 valid attachment(s).",
       "source_ref": null,
-      "latency_ms": 0.197
+      "latency_ms": 0.138
     },
     {
       "stage": "classification",
       "status": "ok",
-      "message": "Domaine 'auto', chaine automobile (type 'collision').",
+      "message": "Domain 'auto', motor pipeline (type 'collision').",
       "source_ref": null,
       "latency_ms": 0.0
     },
     {
       "stage": "form_agent",
       "status": "ok",
-      "message": "4 champ(s) lu(s).",
+      "message": "4 field(s) read.",
       "source_ref": null,
-      "latency_ms": 0.342
+      "latency_ms": 0.194
     },
     {
       "stage": "policy_agent",
       "status": "ok",
-      "message": "Police chargee.",
+      "message": "Policy loaded.",
       "source_ref": "policies#POL-SYN-AUTO-001",
       "latency_ms": 0.036
     },
     {
       "stage": "image_agent",
       "status": "ok",
-      "message": "Image analysee (moderate).",
+      "message": "Image analyzed (moderate).",
       "source_ref": "damage-left-side.svg",
-      "latency_ms": 0.773
+      "latency_ms": 0.685
     },
     {
       "stage": "document_agent",
       "status": "ok",
-      "message": "3 champ(s) extrait(s) du devis.",
+      "message": "3 field(s) extracted from the estimate.",
       "source_ref": "repair-estimate.txt",
-      "latency_ms": 0.715
+      "latency_ms": 0.749
     },
     {
       "stage": "audit",
       "status": "ok",
-      "message": "Coherence 'consistent', score fraude 0.05.",
+      "message": "Consistency 'consistent', fraud score 0.05.",
       "source_ref": null,
-      "latency_ms": 0.066
+      "latency_ms": 0.084
     },
     {
       "stage": "contract_rag",
       "status": "ok",
-      "message": "Clauses retrouvees: C-01, C-02, C-05",
+      "message": "Retrieved clauses: C-01, C-02, C-05",
       "source_ref": null,
-      "latency_ms": 0.236
+      "latency_ms": 0.289
     },
     {
       "stage": "arbiter",
       "status": "ok",
       "message": "covered / automatic",
       "source_ref": null,
-      "latency_ms": 0.068
+      "latency_ms": 0.085
     }
   ],
   "evidence_store": {
@@ -73,7 +73,7 @@
         "evidence_id": "ev-form-incident-date",
         "source_type": "form",
         "source_ref": "claim#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "claim": "The declared incident date is 2026-11-17.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_date",
@@ -84,7 +84,7 @@
         "evidence_id": "ev-form-incident-type",
         "source_type": "form",
         "source_ref": "claim#/incident/type",
-        "claim": "Le type de sinistre declare est 'collision'.",
+        "claim": "The declared incident type is 'collision'.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_type",
@@ -95,7 +95,7 @@
         "evidence_id": "ev-form-description",
         "source_type": "form",
         "source_ref": "claim#/incident/description",
-        "claim": "Description declaree: \"Lateral impact while parking.\"",
+        "claim": "Declared description: \"Lateral impact while parking.\"",
         "confidence": 1.0,
         "attributes": {
           "field": "description",
@@ -107,7 +107,7 @@
         "evidence_id": "ev-form-declared-amount",
         "source_type": "form",
         "source_ref": "claim#/estimated_amount_eur",
-        "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+        "claim": "The amount estimated by the policyholder is 1850 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "declared_amount",
@@ -118,7 +118,7 @@
         "evidence_id": "ev-policy-coverage",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/coverage",
-        "claim": "La police POL-SYN-AUTO-001 couvre: collision_damage, theft, glass.",
+        "claim": "Policy POL-SYN-AUTO-001 covers: collision_damage, theft, glass.",
         "confidence": 1.0,
         "attributes": {
           "field": "coverage",
@@ -134,7 +134,7 @@
         "evidence_id": "ev-policy-deductible",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/deductible_eur",
-        "claim": "La franchise de la police est de 300 EUR.",
+        "claim": "The policy deductible is 300 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "deductible",
@@ -145,7 +145,7 @@
         "evidence_id": "ev-policy-period",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-001/effective_dates",
-        "claim": "La police est en vigueur du 2026-01-01 au 2026-12-31.",
+        "claim": "The policy is in force from 2026-01-01 to 2026-12-31.",
         "confidence": 1.0,
         "attributes": {
           "field": "period",
@@ -157,7 +157,7 @@
         "evidence_id": "ev-image-damage-left-side",
         "source_type": "image",
         "source_ref": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone 'portiere avant gauche'.",
+        "claim": "The image shows moderate damage on zone 'portiere avant gauche'.",
         "confidence": 0.9,
         "attributes": {
           "zone": "portiere avant gauche",
@@ -171,7 +171,7 @@
         "evidence_id": "ev-doc-repair-estimate-amount",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Montant total TTC",
-        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "claim": "The repair estimate states a total of 1850 EUR incl. VAT.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_amount",
@@ -184,7 +184,7 @@
         "evidence_id": "ev-doc-repair-estimate-date",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Date du devis",
-        "claim": "Le devis est date du 2026-11-18.",
+        "claim": "The estimate is dated 2026-11-18.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_date",
@@ -196,7 +196,7 @@
         "evidence_id": "ev-doc-repair-estimate-zone",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Zone",
-        "claim": "Le devis porte sur la zone: aile avant gauche et portiere avant gauche.",
+        "claim": "The estimate covers the zone: aile avant gauche et portiere avant gauche.",
         "confidence": 0.95,
         "attributes": {
           "field": "estimate_zone",
@@ -266,10 +266,10 @@
     ],
     "confidence": 0.88,
     "needs_human_review": false,
-    "explanation": "Collision couverte. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+    "explanation": "Collision covered. The eligible amount is the 1850 EUR estimate minus the 300 EUR deductible, i.e. 1550 EUR.",
     "reasoning": [
       {
-        "statement": "Sinistre de type collision survenu le 2026-11-17, garantie collision souscrite.",
+        "statement": "Collision incident on 2026-11-17; collision coverage is in place.",
         "citations": [
           "ev-form-incident-date",
           "ev-form-incident-type",
@@ -278,7 +278,7 @@
         ]
       },
       {
-        "statement": "Les photos confirment un dommage coherent avec l'evenement declare.",
+        "statement": "The photos confirm damage consistent with the declared event.",
         "citations": [
           "ev-image-damage-left-side",
           "ev-form-description",
@@ -286,13 +286,13 @@
         ]
       },
       {
-        "statement": "Le devis de reparation s'eleve a 1850 EUR.",
+        "statement": "The repair estimate amounts to 1850 EUR.",
         "citations": [
           "ev-doc-repair-estimate-amount"
         ]
       },
       {
-        "statement": "La franchise de 300 EUR est deduite: montant eligible 1550 EUR.",
+        "statement": "The 300 EUR deductible is subtracted: eligible amount 1550 EUR.",
         "citations": [
           "ev-policy-deductible",
           "C-05"
@@ -302,6 +302,6 @@
     "status": "ok",
     "validation_errors": []
   },
-  "letter": "Objet : votre declaration de sinistre CLM-SYN-001\n\nMadame, Monsieur,\n\nApres examen de votre dossier, nous avons le plaisir de vous informer que le sinistre est pris en charge. Le montant eligible a l'indemnisation est de 1550 EUR, franchise deduite (clauses C-01, C-05).\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
-  "latency_ms": 5.701
+  "letter": "Subject: your claim CLM-SYN-001\n\nDear Policyholder,\n\nAfter reviewing your claim, we are pleased to inform you that it is covered. The eligible indemnity amount is 1550 EUR, after deduction of the deductible (clauses C-01, C-05).\n\nKind regards,\nClaims Department - VeriClaim Mutual (fictitious)\n\nSynthetic document generated by a research prototype (VeriClaim Mutual is fictitious). It is not a real insurance decision.\n",
+  "latency_ms": 3.469
 }

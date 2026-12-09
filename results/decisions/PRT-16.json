@@ -4,58 +4,58 @@
     {
       "stage": "validation",
       "status": "ok",
-      "message": "2 piece(s) jointe(s) valide(s).",
+      "message": "2 valid attachment(s).",
       "source_ref": null,
-      "latency_ms": 0.125
+      "latency_ms": 0.124
     },
     {
       "stage": "classification",
       "status": "ok",
-      "message": "Domaine 'auto', chaine automobile (type 'mechanical_failure').",
+      "message": "Domain 'auto', motor pipeline (type 'mechanical_failure').",
       "source_ref": null,
       "latency_ms": 0.0
     },
     {
       "stage": "form_agent",
       "status": "ok",
-      "message": "4 champ(s) lu(s).",
+      "message": "4 field(s) read.",
       "source_ref": null,
-      "latency_ms": 0.035
+      "latency_ms": 0.034
     },
     {
       "stage": "policy_agent",
       "status": "ok",
-      "message": "Police chargee.",
+      "message": "Policy loaded.",
       "source_ref": "policies#POL-SYN-AUTO-004",
-      "latency_ms": 0.014
+      "latency_ms": 0.013
     },
     {
       "stage": "image_agent",
       "status": "ok",
-      "message": "Image analysee (moderate).",
+      "message": "Image analyzed (moderate).",
       "source_ref": "damage-left-side.svg",
-      "latency_ms": 0.305
+      "latency_ms": 0.42
     },
     {
       "stage": "document_agent",
       "status": "ok",
-      "message": "3 champ(s) extrait(s) du devis.",
+      "message": "3 field(s) extracted from the estimate.",
       "source_ref": "repair-estimate.txt",
-      "latency_ms": 0.364
+      "latency_ms": 0.136
     },
     {
       "stage": "audit",
       "status": "ok",
-      "message": "Coherence 'ambiguous', score fraude 0.14.",
+      "message": "Consistency 'ambiguous', fraud score 0.14.",
       "source_ref": null,
-      "latency_ms": 0.04
+      "latency_ms": 0.039
     },
     {
       "stage": "contract_rag",
       "status": "ok",
-      "message": "Clauses retrouvees: C-01, C-02, C-04, C-05",
+      "message": "Retrieved clauses: C-01, C-02, C-04, C-05",
       "source_ref": null,
-      "latency_ms": 0.233
+      "latency_ms": 0.235
     },
     {
       "stage": "arbiter",
@@ -73,7 +73,7 @@
         "evidence_id": "ev-form-incident-date",
         "source_type": "form",
         "source_ref": "claim#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-28.",
+        "claim": "The declared incident date is 2026-11-28.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_date",
@@ -84,7 +84,7 @@
         "evidence_id": "ev-form-incident-type",
         "source_type": "form",
         "source_ref": "claim#/incident/type",
-        "claim": "Le type de sinistre declare est 'mechanical_failure'.",
+        "claim": "The declared incident type is 'mechanical_failure'.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_type",
@@ -95,7 +95,7 @@
         "evidence_id": "ev-form-description",
         "source_type": "form",
         "source_ref": "claim#/incident/description",
-        "claim": "Description declaree: \"Engine failure without a collision.\"",
+        "claim": "Declared description: \"Engine failure without a collision.\"",
         "confidence": 1.0,
         "attributes": {
           "field": "description",
@@ -107,7 +107,7 @@
         "evidence_id": "ev-form-declared-amount",
         "source_type": "form",
         "source_ref": "claim#/estimated_amount_eur",
-        "claim": "Le montant estime declare par l'assure est de 3100 EUR.",
+        "claim": "The amount estimated by the policyholder is 3100 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "declared_amount",
@@ -118,7 +118,7 @@
         "evidence_id": "ev-policy-coverage",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-004/coverage",
-        "claim": "La police POL-SYN-AUTO-004 couvre: third_party_liability.",
+        "claim": "Policy POL-SYN-AUTO-004 covers: third_party_liability.",
         "confidence": 1.0,
         "attributes": {
           "field": "coverage",
@@ -132,7 +132,7 @@
         "evidence_id": "ev-policy-deductible",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-004/deductible_eur",
-        "claim": "La franchise de la police est de 0 EUR.",
+        "claim": "The policy deductible is 0 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "deductible",
@@ -143,7 +143,7 @@
         "evidence_id": "ev-policy-period",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-004/effective_dates",
-        "claim": "La police est en vigueur du 2026-01-01 au 2026-12-31.",
+        "claim": "The policy is in force from 2026-01-01 to 2026-12-31.",
         "confidence": 1.0,
         "attributes": {
           "field": "period",
@@ -155,7 +155,7 @@
         "evidence_id": "ev-image-damage-left-side",
         "source_type": "image",
         "source_ref": "damage-left-side.svg#portiere-avant-gauche",
-        "claim": "L'image montre un dommage (moderate) sur la zone 'portiere avant gauche'.",
+        "claim": "The image shows moderate damage on zone 'portiere avant gauche'.",
         "confidence": 0.9,
         "attributes": {
           "zone": "portiere avant gauche",
@@ -169,7 +169,7 @@
         "evidence_id": "ev-doc-repair-estimate-amount",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Montant total TTC",
-        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "claim": "The repair estimate states a total of 1850 EUR incl. VAT.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_amount",
@@ -182,7 +182,7 @@
         "evidence_id": "ev-doc-repair-estimate-date",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Date du devis",
-        "claim": "Le devis est date du 2026-11-18.",
+        "claim": "The estimate is dated 2026-11-18.",
         "confidence": 0.99,
         "attributes": {
           "field": "estimate_date",
@@ -194,7 +194,7 @@
         "evidence_id": "ev-doc-repair-estimate-zone",
         "source_type": "pdf",
         "source_ref": "repair-estimate.txt#Zone",
-        "claim": "Le devis porte sur la zone: aile avant gauche et portiere avant gauche.",
+        "claim": "The estimate covers the zone: aile avant gauche et portiere avant gauche.",
         "confidence": 0.95,
         "attributes": {
           "field": "estimate_zone",
@@ -208,13 +208,13 @@
     "fraud": {
       "score": 0.145,
       "signals": [
-        "estimate_unrelated_to_declared_event: Le devis porte sur la zone 'side' alors que le sinistre declare concerne 'engine'; le devis n'est pas utilise pour les recoupements. [ev-doc-repair-estimate-zone, ev-form-description]"
+        "estimate_unrelated_to_declared_event: The estimate covers area 'side' while the declared incident concerns 'engine'; the estimate is not used for cross-checks. [ev-doc-repair-estimate-zone, ev-form-description]"
       ],
       "details": [
         {
           "code": "estimate_unrelated_to_declared_event",
           "weight": 0.1,
-          "description": "Le devis porte sur la zone 'side' alors que le sinistre declare concerne 'engine'; le devis n'est pas utilise pour les recoupements.",
+          "description": "The estimate covers area 'side' while the declared incident concerns 'engine'; the estimate is not used for cross-checks.",
           "evidence_ids": [
             "ev-doc-repair-estimate-zone",
             "ev-form-description"
@@ -226,7 +226,7 @@
     "consistency": {
       "status": "ambiguous",
       "issues": [
-        "Le devis porte sur la zone 'side' alors que le sinistre declare concerne 'engine'; le devis n'est pas utilise pour les recoupements."
+        "The estimate covers area 'side' while the declared incident concerns 'engine'; the estimate is not used for cross-checks."
       ],
       "missing_evidence": [],
       "contradictions": []
@@ -282,28 +282,28 @@
     ],
     "confidence": 0.95,
     "needs_human_review": false,
-    "explanation": "Sinistre non couvert: evenement de type 'mechanical_failure' exclu par la clause C-02.",
+    "explanation": "Claim not covered: 'mechanical_failure' events are excluded by clause C-02.",
     "reasoning": [
       {
-        "statement": "Le sinistre declare est de type 'mechanical_failure'.",
+        "statement": "The declared incident type is 'mechanical_failure'.",
         "citations": [
           "ev-form-incident-type"
         ]
       },
       {
-        "statement": "La clause C-02 exclut ce type d'evenement de la garantie collision.",
+        "statement": "Clause C-02 excludes this type of event from collision coverage.",
         "citations": [
           "C-02"
         ]
       },
       {
-        "statement": "La police ne liste pas de garantie applicable a cet evenement.",
+        "statement": "The policy lists no coverage applicable to this event.",
         "citations": [
           "ev-policy-coverage"
         ]
       },
       {
-        "statement": "Des signaux faibles sont presents mais aucun paiement n'est en jeu; ils sont conserves pour information.",
+        "statement": "Weak signals are present but no payment is at stake; they are kept for information.",
         "citations": [
           "ev-doc-repair-estimate-zone",
           "ev-form-description"
@@ -313,6 +313,6 @@
     "status": "ok",
     "validation_errors": []
   },
-  "letter": "Objet : votre declaration de sinistre PRT-16\n\nMadame, Monsieur,\n\nApres examen de votre dossier, nous sommes au regret de vous informer que le sinistre declare n'entre pas dans le champ de vos garanties (clauses C-02).\nMotif : Sinistre non couvert: evenement de type 'mechanical_failure' exclu par la clause C-02.\nVous pouvez contester cette decision en nous adressant tout element complementaire.\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
-  "latency_ms": 1.106
+  "letter": "Subject: your claim PRT-16\n\nDear Policyholder,\n\nAfter reviewing your claim, we regret to inform you that the declared incident is not within the scope of your coverage (clauses C-02).\nReason: Claim not covered: 'mechanical_failure' events are excluded by clause C-02.\nYou may contest this decision by sending us any additional information.\n\nKind regards,\nClaims Department - VeriClaim Mutual (fictitious)\n\nSynthetic document generated by a research prototype (VeriClaim Mutual is fictitious). It is not a real insurance decision.\n",
+  "latency_ms": 1.11
 }

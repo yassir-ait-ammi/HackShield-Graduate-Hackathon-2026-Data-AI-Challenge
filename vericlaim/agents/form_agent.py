@@ -21,7 +21,7 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
                 evidence_id="ev-form-incident-date",
                 source_type="form",
                 source_ref="claim#/incident/date",
-                claim=f"La date du sinistre declaree est le {incident_date.isoformat()}.",
+                claim=f"The declared incident date is {incident_date.isoformat()}.",
                 confidence=1.0,
                 attributes={"field": "incident_date", "incident_date": incident_date.isoformat()},
             )
@@ -31,7 +31,7 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
             StageReport(
                 stage=STAGE,
                 status=StageStatus.invalid_input,
-                message=f"Date de sinistre invalide: {claim.incident.date!r}",
+                message=f"Invalid incident date: {claim.incident.date!r}",
                 source_ref="claim#/incident/date",
             )
         )
@@ -41,7 +41,7 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
             evidence_id="ev-form-incident-type",
             source_type="form",
             source_ref="claim#/incident/type",
-            claim=f"Le type de sinistre declare est '{claim.incident.type}'.",
+            claim=f"The declared incident type is '{claim.incident.type}'.",
             confidence=1.0,
             attributes={"field": "incident_type", "incident_type": claim.incident.type},
         )
@@ -53,7 +53,7 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
                 evidence_id="ev-form-description",
                 source_type="form",
                 source_ref="claim#/incident/description",
-                claim=f"Description declaree: \"{claim.incident.description}\"",
+                claim=f"Declared description: \"{claim.incident.description}\"",
                 confidence=1.0,
                 attributes={
                     "field": "description",
@@ -67,7 +67,7 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
             StageReport(
                 stage=STAGE,
                 status=StageStatus.needs_human_review,
-                message="Description du sinistre absente (exigee par la clause C-03).",
+                message="Incident description missing (required by clause C-03).",
                 source_ref="claim#/incident/description",
             )
         )
@@ -78,12 +78,12 @@ def run(claim: ClaimInput) -> tuple[list[Evidence], list[StageReport]]:
                 evidence_id="ev-form-declared-amount",
                 source_type="form",
                 source_ref="claim#/estimated_amount_eur",
-                claim=f"Le montant estime declare par l'assure est de {claim.estimated_amount_eur:g} EUR.",
+                claim=f"The amount estimated by the policyholder is {claim.estimated_amount_eur:g} EUR.",
                 confidence=1.0,
                 attributes={"field": "declared_amount", "amount_eur": claim.estimated_amount_eur},
             )
         )
 
     if not reports:
-        reports.append(StageReport(stage=STAGE, status=StageStatus.ok, message=f"{len(evidences)} champ(s) lu(s)."))
+        reports.append(StageReport(stage=STAGE, status=StageStatus.ok, message=f"{len(evidences)} field(s) read."))
     return evidences, reports

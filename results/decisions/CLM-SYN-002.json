@@ -4,58 +4,58 @@
     {
       "stage": "validation",
       "status": "ok",
-      "message": "1 piece(s) jointe(s) valide(s).",
+      "message": "1 valid attachment(s).",
       "source_ref": null,
-      "latency_ms": 0.071
+      "latency_ms": 0.109
     },
     {
       "stage": "classification",
       "status": "ok",
-      "message": "Domaine 'auto', chaine automobile (type 'collision').",
+      "message": "Domain 'auto', motor pipeline (type 'collision').",
       "source_ref": null,
       "latency_ms": 0.0
     },
     {
       "stage": "form_agent",
       "status": "ok",
-      "message": "4 champ(s) lu(s).",
+      "message": "4 field(s) read.",
       "source_ref": null,
-      "latency_ms": 0.04
+      "latency_ms": 0.055
     },
     {
       "stage": "policy_agent",
       "status": "ok",
-      "message": "Police chargee.",
+      "message": "Policy loaded.",
       "source_ref": "policies#POL-SYN-AUTO-002",
-      "latency_ms": 0.017
+      "latency_ms": 0.021
     },
     {
       "stage": "image_agent",
       "status": "ok",
-      "message": "Image analysee (none).",
+      "message": "Image analyzed (none).",
       "source_ref": "damage-front-bumper.svg",
-      "latency_ms": 0.618
+      "latency_ms": 0.252
     },
     {
       "stage": "audit",
       "status": "ok",
-      "message": "Coherence 'ambiguous', score fraude 0.19.",
+      "message": "Consistency 'ambiguous', fraud score 0.19.",
       "source_ref": null,
-      "latency_ms": 0.053
+      "latency_ms": 0.068
     },
     {
       "stage": "contract_rag",
       "status": "ok",
-      "message": "Clauses retrouvees: C-01, C-02, C-03, C-04, C-05",
+      "message": "Retrieved clauses: C-01, C-02, C-03, C-04, C-05",
       "source_ref": null,
-      "latency_ms": 0.318
+      "latency_ms": 0.441
     },
     {
       "stage": "arbiter",
       "status": "needs_human_review",
       "message": "undetermined / human_review",
       "source_ref": null,
-      "latency_ms": 0.028
+      "latency_ms": 0.044
     }
   ],
   "evidence_store": {
@@ -66,7 +66,7 @@
         "evidence_id": "ev-form-incident-date",
         "source_type": "form",
         "source_ref": "claim#/incident/date",
-        "claim": "La date du sinistre declaree est le 2026-11-20.",
+        "claim": "The declared incident date is 2026-11-20.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_date",
@@ -77,7 +77,7 @@
         "evidence_id": "ev-form-incident-type",
         "source_type": "form",
         "source_ref": "claim#/incident/type",
-        "claim": "Le type de sinistre declare est 'collision'.",
+        "claim": "The declared incident type is 'collision'.",
         "confidence": 1.0,
         "attributes": {
           "field": "incident_type",
@@ -88,7 +88,7 @@
         "evidence_id": "ev-form-description",
         "source_type": "form",
         "source_ref": "claim#/incident/description",
-        "claim": "Description declaree: \"Front impact at low speed.\"",
+        "claim": "Declared description: \"Front impact at low speed.\"",
         "confidence": 1.0,
         "attributes": {
           "field": "description",
@@ -100,7 +100,7 @@
         "evidence_id": "ev-form-declared-amount",
         "source_type": "form",
         "source_ref": "claim#/estimated_amount_eur",
-        "claim": "Le montant estime declare par l'assure est de 4200 EUR.",
+        "claim": "The amount estimated by the policyholder is 4200 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "declared_amount",
@@ -111,7 +111,7 @@
         "evidence_id": "ev-policy-coverage",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-002/coverage",
-        "claim": "La police POL-SYN-AUTO-002 couvre: collision_damage, theft, glass.",
+        "claim": "Policy POL-SYN-AUTO-002 covers: collision_damage, theft, glass.",
         "confidence": 1.0,
         "attributes": {
           "field": "coverage",
@@ -127,7 +127,7 @@
         "evidence_id": "ev-policy-deductible",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-002/deductible_eur",
-        "claim": "La franchise de la police est de 500 EUR.",
+        "claim": "The policy deductible is 500 EUR.",
         "confidence": 1.0,
         "attributes": {
           "field": "deductible",
@@ -138,7 +138,7 @@
         "evidence_id": "ev-policy-period",
         "source_type": "contract",
         "source_ref": "policies#POL-SYN-AUTO-002/effective_dates",
-        "claim": "La police est en vigueur du 2026-01-01 au 2026-12-31.",
+        "claim": "The policy is in force from 2026-01-01 to 2026-12-31.",
         "confidence": 1.0,
         "attributes": {
           "field": "period",
@@ -150,7 +150,7 @@
         "evidence_id": "ev-image-damage-front-bumper",
         "source_type": "image",
         "source_ref": "damage-front-bumper.svg#pare-chocs-avant",
-        "claim": "L'image ne montre pas de dommage notable sur la zone 'pare-chocs avant'.",
+        "claim": "The image shows no notable damage on zone 'pare-chocs avant'.",
         "confidence": 0.88,
         "attributes": {
           "zone": "pare-chocs avant",
@@ -164,13 +164,13 @@
     "fraud": {
       "score": 0.193,
       "signals": [
-        "declared_damage_not_visible: Les photos de la zone declaree ('front') ne montrent pas de dommage. [ev-form-description, ev-image-damage-front-bumper]"
+        "declared_damage_not_visible: Photos of the declared area ('front') show no damage. [ev-form-description, ev-image-damage-front-bumper]"
       ],
       "details": [
         {
           "code": "declared_damage_not_visible",
           "weight": 0.15,
-          "description": "Les photos de la zone declaree ('front') ne montrent pas de dommage.",
+          "description": "Photos of the declared area ('front') show no damage.",
           "evidence_ids": [
             "ev-form-description",
             "ev-image-damage-front-bumper"
@@ -182,13 +182,13 @@
     "consistency": {
       "status": "ambiguous",
       "issues": [
-        "Les photos de la zone declaree ('front') ne montrent pas de dommage.",
-        "Piece manquante: devis de reparation exploitable",
-        "Piece manquante: photo montrant le dommage"
+        "Photos of the declared area ('front') show no damage.",
+        "Missing evidence: usable repair estimate",
+        "Missing evidence: photo showing the damage"
       ],
       "missing_evidence": [
-        "devis de reparation exploitable",
-        "photo montrant le dommage"
+        "usable repair estimate",
+        "photo showing the damage"
       ],
       "contradictions": []
     },
@@ -247,16 +247,16 @@
     ],
     "confidence": 0.6,
     "needs_human_review": true,
-    "explanation": "Elements de preuve insuffisants: transmission en revue humaine (clause C-03).",
+    "explanation": "Insufficient evidence: referred to human review (clause C-03).",
     "reasoning": [
       {
-        "statement": "Pieces manquantes ou insuffisantes: devis de reparation exploitable, photo montrant le dommage.",
+        "statement": "Missing or insufficient evidence: usable repair estimate, photo showing the damage.",
         "citations": [
           "C-03"
         ]
       },
       {
-        "statement": "Une piece manquante ne prouve pas une fraude; aucune conclusion de couverture n'est tiree.",
+        "statement": "Missing evidence does not prove fraud; no coverage conclusion is drawn.",
         "citations": [
           "C-03",
           "ev-form-description"
@@ -266,6 +266,6 @@
     "status": "needs_human_review",
     "validation_errors": []
   },
-  "letter": "Objet : votre declaration de sinistre CLM-SYN-002\n\nMadame, Monsieur,\n\nVotre dossier necessite un examen complementaire par un gestionnaire. Aucune decision n'a encore ete prise. Nous reviendrons vers vous rapidement, et pourrons vous demander des pieces complementaires.\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
-  "latency_ms": 1.375
+  "letter": "Subject: your claim CLM-SYN-002\n\nDear Policyholder,\n\nYour claim requires further review by a claims handler. No decision has been made yet. We will contact you shortly and may ask you for additional documents.\n\nKind regards,\nClaims Department - VeriClaim Mutual (fictitious)\n\nSynthetic document generated by a research prototype (VeriClaim Mutual is fictitious). It is not a real insurance decision.\n",
+  "latency_ms": 1.673
 }

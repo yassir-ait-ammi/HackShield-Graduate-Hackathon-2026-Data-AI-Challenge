@@ -30,7 +30,7 @@ _cases: dict[str, perturb.Case] = {}
 def _load_cases() -> None:
     _cases.clear()
     claim, policy = loader.load_sample_claim()
-    _cases[claim.claim_id] = perturb.Case(claim.claim_id, "Dossier de demonstration (data/sample-claim)",
+    _cases[claim.claim_id] = perturb.Case(claim.claim_id, "Demo claim (data/sample-claim)",
                                           claim, policy, "covered", "automatic", ["C-01", "C-05"], False, ["demo"])
     for case in perturb.dev_cases() + perturb.build(_workdir / "perturbations"):
         _cases[case.case_id] = case
@@ -76,7 +76,7 @@ def get_contract() -> list[dict]:
 def run_case(case_id: str) -> dict:
     case = _cases.get(case_id)
     if case is None:
-        raise HTTPException(404, "Cas inconnu")
+        raise HTTPException(404, "Unknown case")
     result = orchestrator.run(case.claim, case.policy)
     return {"case": _summary(case), "result": result.model_dump(mode="json")}
 
@@ -85,14 +85,14 @@ def run_case(case_id: str) -> dict:
 def get_file(case_id: str, name: str) -> FileResponse:
     case = _cases.get(case_id)
     if case is None:
-        raise HTTPException(404, "Cas inconnu")
+        raise HTTPException(404, "Unknown case")
     for att in case.claim.attachments:
         if Path(att.path).name == name:
             path = case.claim.resolve(att)
             if path.is_file():
                 media = "image/svg+xml" if path.suffix == ".svg" else None
                 return FileResponse(path, media_type=media)
-    raise HTTPException(404, "Piece introuvable")
+    raise HTTPException(404, "Attachment not found")
 
 
 @app.post("/api/claims")
@@ -112,10 +112,10 @@ async def submit_claim(
     for f in files:
         if not f.filename:
             continue
-        name = SAFE_NAME.sub("_", Path(f.filename).name)[:120] or "piece"
+        name = SAFE_NAME.sub("_", Path(f.filename).name)[:120] or "attachment"
         data = await f.read(UPLOAD_LIMIT + 1)
         if len(data) > UPLOAD_LIMIT:
-            raise HTTPException(413, f"{name}: fichier trop volumineux")
+            raise HTTPException(413, f"{name}: file too large")
         (folder / name).write_bytes(data)
         attachments.append(Attachment(path=name, type=loader.guess_type(name)))
 
@@ -129,7 +129,7 @@ async def submit_claim(
         base_dir=str(folder),
     )
     policy: Policy | None = loader.load_policies().get(policy_id)
-    case = perturb.Case(claim_id, "Dossier depose via le formulaire", claim, policy,
+    case = perturb.Case(claim_id, "Claim submitted via the form", claim, policy,
                         "?", "?", [], False, ["upload"])
     _cases[claim_id] = case
     result = orchestrator.run(claim, policy)

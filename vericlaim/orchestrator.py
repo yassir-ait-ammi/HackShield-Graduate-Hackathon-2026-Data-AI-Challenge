@@ -51,7 +51,7 @@ def _timed(stage: str, fn: Callable, *args) -> tuple[list[Evidence], list[StageR
         evidences, reports = fn(*args)
     except Exception as exc:  # a crashing specialist becomes an observable state
         evidences, reports = [], [
-            StageReport(stage=stage, status=StageStatus.extraction_failed, message=f"Erreur interne: {exc!r}")
+            StageReport(stage=stage, status=StageStatus.extraction_failed, message=f"Internal error: {exc!r}")
         ]
     elapsed = (time.perf_counter() - start) * 1000
     for r in reports:
@@ -65,31 +65,31 @@ def validate_input(claim: ClaimInput) -> tuple[list[tuple[str, Path, str]], list
     routable = []
     if not claim.attachments:
         reports.append(StageReport(stage="validation", status=StageStatus.invalid_input,
-                                   message="Aucune piece jointe fournie."))
+                                   message="No attachment provided."))
     for att in claim.attachments:
         path = claim.resolve(att)
         name = Path(att.path).name
         if att.type not in SUPPORTED_TYPES:
             reports.append(StageReport(stage="validation", status=StageStatus.invalid_input,
-                                       message=f"Type de fichier non supporte ({Path(att.path).suffix}).",
+                                       message=f"Unsupported file type ({Path(att.path).suffix}).",
                                        source_ref=name))
         elif not path.is_file():
             reports.append(StageReport(stage="validation", status=StageStatus.invalid_input,
-                                       message="Piece jointe introuvable.", source_ref=name))
+                                       message="Attachment not found.", source_ref=name))
         else:
             routable.append((att.type, path, name))
     if not reports:
         reports.append(StageReport(stage="validation", status=StageStatus.ok,
-                                   message=f"{len(routable)} piece(s) jointe(s) valide(s)."))
+                                   message=f"{len(routable)} valid attachment(s)."))
     return routable, reports
 
 
 def classify(claim: ClaimInput) -> StageReport:
     if claim.incident.type in AUTO_INCIDENT_TYPES:
         return StageReport(stage="classification", status=StageStatus.ok,
-                           message=f"Domaine 'auto', chaine automobile (type '{claim.incident.type}').")
+                           message=f"Domain 'auto', motor pipeline (type '{claim.incident.type}').")
     return StageReport(stage="classification", status=StageStatus.needs_human_review,
-                       message=f"Type '{claim.incident.type}' hors referentiel automobile connu.")
+                       message=f"Type '{claim.incident.type}' is outside the known motor taxonomy.")
 
 
 def run(claim: ClaimInput, policy: Policy | None) -> PipelineResult:
@@ -128,7 +128,7 @@ def run(claim: ClaimInput, policy: Policy | None) -> PipelineResult:
                 store.add(Evidence.model_validate(ev.model_dump()))
             except (ValidationError, ValueError) as exc:
                 stages.append(StageReport(stage="evidence_store", status=StageStatus.extraction_failed,
-                                          message=f"Preuve rejetee par le schema: {exc}"))
+                                          message=f"Evidence rejected by the schema: {exc}"))
     store.stage_errors = [
         r for r in stages if r.status in (StageStatus.invalid_input, StageStatus.low_quality, StageStatus.extraction_failed)
     ]
@@ -136,20 +136,20 @@ def run(claim: ClaimInput, policy: Policy | None) -> PipelineResult:
     # 4. Consistency + fraud --------------------------------------------------
     store, ms = step("audit", audit.audit, store)
     stages.append(StageReport(stage="audit", status=StageStatus.ok, latency_ms=ms,
-                              message=f"Coherence '{store.consistency.status}', score fraude {store.fraud.score:.2f}."))
+                              message=f"Consistency '{store.consistency.status}', fraud score {store.fraud.score:.2f}."))
 
     # 5. Contract retrieval ---------------------------------------------------
     index = contract.load_index()
     retrieved, ms = step("contract_rag", contract.retrieve, store, index)
     stages.append(StageReport(stage="contract_rag", status=StageStatus.ok, latency_ms=ms,
-                              message="Clauses retrouvees: " + ", ".join(c.clause_id for c in retrieved)))
+                              message="Retrieved clauses: " + ", ".join(c.clause_id for c in retrieved)))
 
     # 6. Blind arbiter + citation validator ----------------------------------
     raw_decision, ms = step("arbiter", arbiter.decide, store, retrieved)
     decision = citations.enforce(raw_decision, store, retrieved, index)
     stages.append(StageReport(stage="arbiter", status=decision.status, latency_ms=ms,
                               message=f"{decision.decision} / {decision.route}"
-                              + (f" - citations invalides: {decision.validation_errors}" if decision.validation_errors else "")))
+                              + (f" - invalid citations: {decision.validation_errors}" if decision.validation_errors else "")))
 
     # 7. Letter ---------------------------------------------------------------
     text = letter.draft(decision)
