@@ -1,0 +1,299 @@
+{
+  "claim_id": "PRT-02",
+  "stages": [
+    {
+      "stage": "validation",
+      "status": "ok",
+      "message": "2 piece(s) jointe(s) valide(s).",
+      "source_ref": null,
+      "latency_ms": 0.146
+    },
+    {
+      "stage": "classification",
+      "status": "ok",
+      "message": "Domaine 'auto', chaine automobile (type 'collision').",
+      "source_ref": null,
+      "latency_ms": 0.0
+    },
+    {
+      "stage": "form_agent",
+      "status": "ok",
+      "message": "4 champ(s) lu(s).",
+      "source_ref": null,
+      "latency_ms": 0.04
+    },
+    {
+      "stage": "policy_agent",
+      "status": "ok",
+      "message": "Police chargee.",
+      "source_ref": "policies#POL-SYN-AUTO-001",
+      "latency_ms": 0.017
+    },
+    {
+      "stage": "image_agent",
+      "status": "low_quality",
+      "message": "Fichier image corrompu ou format non reconnu.",
+      "source_ref": "corrupted-photo.jpg",
+      "latency_ms": 0.138
+    },
+    {
+      "stage": "document_agent",
+      "status": "ok",
+      "message": "3 champ(s) extrait(s) du devis.",
+      "source_ref": "repair-estimate.txt",
+      "latency_ms": 0.188
+    },
+    {
+      "stage": "audit",
+      "status": "ok",
+      "message": "Coherence 'ambiguous', score fraude 0.05.",
+      "source_ref": null,
+      "latency_ms": 0.039
+    },
+    {
+      "stage": "contract_rag",
+      "status": "ok",
+      "message": "Clauses retrouvees: C-01, C-02, C-03, C-04, C-05",
+      "source_ref": null,
+      "latency_ms": 0.218
+    },
+    {
+      "stage": "arbiter",
+      "status": "needs_human_review",
+      "message": "undetermined / human_review",
+      "source_ref": null,
+      "latency_ms": 0.026
+    }
+  ],
+  "evidence_store": {
+    "claim_id": "PRT-02",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claim#/incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "incident_date",
+          "incident_date": "2026-11-17"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claim#/incident/type",
+        "claim": "Le type de sinistre declare est 'collision'.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "incident_type",
+          "incident_type": "collision"
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claim#/incident/description",
+        "claim": "Description declaree: \"Lateral impact while parking.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "description",
+          "declared_area": "side",
+          "declared_severity": null
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim#/estimated_amount_eur",
+        "claim": "Le montant estime declare par l'assure est de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "declared_amount",
+          "amount_eur": 1850.0
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "policies#POL-SYN-AUTO-001/coverage",
+        "claim": "La police POL-SYN-AUTO-001 couvre: collision_damage, theft, glass.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "coverage",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "policy_id": "POL-SYN-AUTO-001"
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "policies#POL-SYN-AUTO-001/deductible_eur",
+        "claim": "La franchise de la police est de 300 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "deductible",
+          "deductible_eur": 300.0
+        }
+      },
+      {
+        "evidence_id": "ev-policy-period",
+        "source_type": "contract",
+        "source_ref": "policies#POL-SYN-AUTO-001/effective_dates",
+        "claim": "La police est en vigueur du 2026-01-01 au 2026-12-31.",
+        "confidence": 1.0,
+        "attributes": {
+          "field": "period",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31"
+        }
+      },
+      {
+        "evidence_id": "ev-doc-repair-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "confidence": 0.99,
+        "attributes": {
+          "field": "estimate_amount",
+          "amount_eur": 1850.0,
+          "document": "repair-estimate.txt",
+          "reference": "DEV-001"
+        }
+      },
+      {
+        "evidence_id": "ev-doc-repair-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.99,
+        "attributes": {
+          "field": "estimate_date",
+          "estimate_date": "2026-11-18",
+          "document": "repair-estimate.txt"
+        }
+      },
+      {
+        "evidence_id": "ev-doc-repair-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis porte sur la zone: aile avant gauche et portiere avant gauche.",
+        "confidence": 0.95,
+        "attributes": {
+          "field": "estimate_zone",
+          "zone_text": "aile avant gauche et portiere avant gauche",
+          "zone": "portiere avant gauche",
+          "area": "side",
+          "document": "repair-estimate.txt"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.05,
+      "signals": [],
+      "details": [],
+      "reliable": false
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "image_agent: Fichier image corrompu ou format non reconnu. (corrupted-photo.jpg)",
+        "Piece manquante: photo du dommage"
+      ],
+      "missing_evidence": [
+        "photo du dommage"
+      ],
+      "contradictions": []
+    },
+    "stage_errors": [
+      {
+        "stage": "image_agent",
+        "status": "low_quality",
+        "message": "Fichier image corrompu ou format non reconnu.",
+        "source_ref": "corrupted-photo.jpg",
+        "latency_ms": 0.138
+      }
+    ]
+  },
+  "retrieved_clauses": [
+    {
+      "clause_id": "C-01",
+      "title": "Collision damage",
+      "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "score": 2.918,
+      "query": "collision damage covered policy effective dates"
+    },
+    {
+      "clause_id": "C-02",
+      "title": "Mechanical failure",
+      "text": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "score": 0.788,
+      "query": "collision damage covered policy effective dates"
+    },
+    {
+      "clause_id": "C-03",
+      "title": "Evidence requirement",
+      "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "score": 4.947,
+      "query": "missing evidence description damage requires human review"
+    },
+    {
+      "clause_id": "C-04",
+      "title": "Fraud review",
+      "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "score": 1.193,
+      "query": "missing evidence description damage requires human review"
+    },
+    {
+      "clause_id": "C-05",
+      "title": "Deductible",
+      "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "score": 8.64,
+      "query": "covered claim accepted deductible subtracted eligible repair amount"
+    }
+  ],
+  "decision": {
+    "claim_id": "PRT-02",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.05,
+    "fraud_risk": "unknown",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "C-03"
+    ],
+    "confidence": 0.6,
+    "needs_human_review": true,
+    "explanation": "Elements de preuve insuffisants: transmission en revue humaine (clause C-03).",
+    "reasoning": [
+      {
+        "statement": "Pieces manquantes ou insuffisantes: photo du dommage.",
+        "citations": [
+          "C-03"
+        ]
+      },
+      {
+        "statement": "Piece inexploitable (low_quality): Fichier image corrompu ou format non reconnu.",
+        "citations": [
+          "C-03"
+        ]
+      },
+      {
+        "statement": "Une piece manquante ne prouve pas une fraude; aucune conclusion de couverture n'est tiree.",
+        "citations": [
+          "C-03"
+        ]
+      }
+    ],
+    "status": "needs_human_review",
+    "validation_errors": []
+  },
+  "letter": "Objet : votre declaration de sinistre PRT-02\n\nMadame, Monsieur,\n\nVotre dossier necessite un examen complementaire par un gestionnaire. Aucune decision n'a encore ete prise. Nous reviendrons vers vous rapidement, et pourrons vous demander des pieces complementaires.\n\nCordialement,\nService sinistres - VeriClaim Mutual (fictif)\n\nDocument synthetique genere par un prototype de recherche (VeriClaim Mutual est fictif). Il ne constitue pas une decision d'assurance reelle.\n",
+  "latency_ms": 1.021
+}

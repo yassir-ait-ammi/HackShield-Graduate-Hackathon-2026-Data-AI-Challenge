@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeriClaim - arbitrage de sinistres</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1c2430; --muted: #5f6b7a; --line: #e2e6eb;
+    --accent: #1f5f8b; --ok: #1e7a4c; --warn: #a86400; --bad: #b3261e;
+    --ok-bg: #e7f4ec; --warn-bg: #fdf1dc; --bad-bg: #fbe7e5; --info-bg: #e8f0f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; }
+  header span { color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 52px); }
+  aside { border-right: 1px solid var(--line); background: var(--panel); padding: 14px; overflow-y: auto; max-height: calc(100vh - 52px); position: sticky; top: 0; }
+  aside h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  .case-btn { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; padding: 7px 9px; border-radius: 6px; cursor: pointer; color: var(--ink); font: inherit; }
+  .case-btn:hover { background: var(--bg); }
+  .case-btn.active { background: var(--info-bg); border-color: #bcd3e6; }
+  .case-btn b { display: block; font-size: 13px; }
+  .case-btn small { color: var(--muted); }
+  main { padding: 20px 28px 60px; max-width: 1150px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  section h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  section h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .ok { background: var(--ok-bg); color: var(--ok); } .warn { background: var(--warn-bg); color: var(--warn); }
+  .bad { background: var(--bad-bg); color: var(--bad); } .info { background: var(--info-bg); color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .thumbs figure { margin: 0; width: 180px; }
+  .thumbs img { width: 180px; height: 105px; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; background: #fafafa; }
+  .thumbs figcaption { font-size: 11px; color: var(--muted); word-break: break-all; }
+  .doc-chip { width: 180px; height: 105px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 12px; }
+  .decision { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .label { color: var(--muted); font-size: 12px; }
+  .tile .value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .meter { height: 8px; border-radius: 4px; background: var(--line); margin-top: 8px; position: relative; overflow: hidden; }
+  .meter > div { height: 100%; }
+  .meter .t { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .5; }
+  .cite { cursor: pointer; border: 1px solid #bcd3e6; background: var(--info-bg); color: var(--accent); border-radius: 4px; padding: 0 5px; margin: 1px 2px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+  .cite.clause { background: #f1ecf9; border-color: #d6c8ee; color: #5b3a96; }
+  tr.flash, div.flash { animation: flash 1.6s ease; }
+  @keyframes flash { 0%, 40% { background: #fff3b8; } 100% { background: transparent; } }
+  .explain { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 8px 0 12px; }
+  ol.reasoning { margin: 0; padding-left: 20px; } ol.reasoning li { margin-bottom: 6px; }
+  .clause { border-left: 3px solid #d6c8ee; padding: 4px 10px; margin-bottom: 8px; }
+  .clause small { color: var(--muted); }
+  pre.letter { white-space: pre-wrap; font: 13px/1.5 Georgia, serif; background: #fcfcfa; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 0; }
+  .expect { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .empty { color: var(--muted); padding: 60px 0; text-align: center; }
+  form.upload label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  form.upload input, form.upload select, form.upload textarea { width: 100%; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; }
+  form.upload button, .run-all { margin-top: 10px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .issues li { margin-bottom: 3px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static; max-height: none; } .grid2, .decision { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VeriClaim</h1>
+  <span>Tri et arbitrage tracable de sinistres automobiles - donnees 100 % synthetiques</span>
+</header>
+<div class="layout">
+  <aside>
+    <div id="case-list"></div>
+    <h3>Nouveau dossier</h3>
+    <form class="upload" id="upload">
+      <label>Police<select name="policy_id" id="policy-select"></select></label>
+      <label>Date du sinistre<input type="date" name="incident_date" required value="2026-11-17"></label>
+      <label>Type<select name="incident_type">
+        <option>collision</option><option>mechanical_failure</option><option>theft</option><option>glass</option>
+      </select></label>
+      <label>Description<textarea name="description" rows="2">Lateral impact while parking.</textarea></label>
+      <label>Montant estime (EUR)<input type="number" name="estimated_amount_eur" value="1850" step="0.01"></label>
+      <label>Pieces (images .svg/.png/.jpg, devis .txt/.pdf)<input type="file" name="files" multiple></label>
+      <button type="submit">Analyser le dossier</button>
+    </form>
+  </aside>
+  <main id="main"><div class="empty">Choisissez un dossier a gauche pour lancer la chaine de traitement.</div></main>
+</div>
+
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) el.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+
+const STATUS_CLASS = { ok: "ok", skipped: "info", needs_human_review: "warn", low_quality: "bad",
+  extraction_failed: "bad", invalid_input: "bad", citation_invalid: "bad" };
+const ROUTE_LABEL = { automatic: ["Automatique", "ok"], human_review: ["Revue humaine", "warn"], fraud_review: ["Revue fraude", "bad"] };
+const DECISION_LABEL = { covered: ["Couvert", "ok"], not_covered: ["Non couvert", "bad"], undetermined: ["Non determine", "warn"] };
+const RISK_CLASS = { low: "ok", medium: "warn", high: "bad", unknown: "info" };
+const GROUPS = [["demo", "Demonstration"], ["dev", "Cas de reference (dev)"], ["perturbations", "Perturbations (test)"], ["upload", "Dossiers deposes"]];
+
+let cases = [], current = null;
+
+function groupOf(c) {
+  if (c.tags.includes("demo")) return "demo";
+  if (c.tags.includes("dev")) return "dev";
+  if (c.tags.includes("upload")) return "upload";
+  return "perturbations";
+}
+
+function renderList() {
+  const root = $("#case-list"); root.replaceChildren();
+  for (const [key, label] of GROUPS) {
+    const items = cases.filter(c => groupOf(c) === key);
+    if (!items.length) continue;
+    root.append(h("h3", {}, label));
+    for (const c of items) {
+      root.append(h("button", { class: "case-btn" + (c.case_id === current ? " active" : ""), onclick: () => runCase(c.case_id) },
+        h("b", {}, c.case_id), h("small", {}, c.description)));
+    }
+  }
+}
+
+async function loadCases() {
+  cases = await (await fetch("/api/cases")).json();
+  renderList();
+  const policies = await (await fetch("/api/policies")).json();
+  $("#policy-select").replaceChildren(...policies.map(p => h("option", { value: p.policy_id }, `${p.policy_id} (${p.coverage.join(", ")})`)));
+}
+
+async function runCase(id) {
+  current = id; renderList();
+  $("#main").replaceChildren(h("div", { class: "empty" }, "Traitement en cours..."));
+  const res = await fetch(`/api/cases/${encodeURIComponent(id)}/run`, { method: "POST" });
+  render(await res.json());
+}
+
+function jumpTo(id) {
+  const el = document.getElementById("cite-" + id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+const cite = id => h("button", { class: "cite" + (id.startsWith("C-") ? " clause" : ""), onclick: () => jumpTo(id), title: "Voir la source" }, id);
+const pill = (text, cls) => h("span", { class: "pill " + cls }, text);
+
+function section(n, title, ...body) {
+  return h("section", {}, h("h2", {}, h("span", { class: "n" }, n), title), ...body);
+}
+
+function render({ case: c, result: r }) {
+  const claim = c.claim, d = r.decision, store = r.evidence_store;
+  const files = claim.attachments.map(a => a.path.split("/").pop());
+
+  // 1. Incoming claim
+  const s1 = section(1, "Dossier entrant",
+    h("div", { class: "grid2" },
+      h("div", { class: "kv" },
+        h("div", {}, "Dossier"), h("div", { class: "mono" }, claim.claim_id),
+        h("div", {}, "Police"), h("div", { class: "mono" }, claim.policy_id),
+        h("div", {}, "Date / type"), h("div", {}, `${claim.incident.date} - ${claim.incident.type}`),
+        h("div", {}, "Description"), h("div", {}, claim.incident.description || "-"),
+        h("div", {}, "Montant declare"), h("div", {}, claim.estimated_amount_eur != null ? `${claim.estimated_amount_eur} EUR` : "-")),
+      h("div", { class: "kv" },
+        h("div", {}, "Garanties"), h("div", {}, c.policy ? c.policy.coverage.join(", ") : "police introuvable"),
+        h("div", {}, "Validite"), h("div", {}, c.policy && c.policy.effective_from ? `${c.policy.effective_from} -> ${c.policy.effective_to}` : "-"),
+        h("div", {}, "Franchise"), h("div", {}, c.policy ? `${c.policy.deductible_eur} EUR` : "-"),
+        h("div", {}, "Scenario"), h("div", {}, c.description))),
+    h("div", { class: "thumbs" }, files.length ? files.map(f => {
+      const isImg = /\.(svg|png|jpe?g|webp|gif)$/i.test(f);
+      return h("figure", {}, isImg
+        ? h("img", { src: `/api/cases/${encodeURIComponent(c.case_id)}/files/${encodeURIComponent(f)}`, alt: f, onerror: e => e.target.replaceWith(h("div", { class: "doc-chip" }, "image illisible")) })
+        : h("div", { class: "doc-chip" }, "document"), h("figcaption", {}, f));
+    }) : h("div", { class: "doc-chip" }, "aucune piece")));
+
+  // 2. Specialist outputs
+  const s2 = section(2, "Sorties des specialistes (orchestrateur deterministe)",
+    h("table", {}, h("tr", {}, h("th", {}, "Etape"), h("th", {}, "Etat"), h("th", {}, "Piece"), h("th", {}, "Message"), h("th", {}, "ms")),
+      r.stages.map(s => h("tr", {}, h("td", { class: "mono" }, s.stage), h("td", {}, pill(s.status, STATUS_CLASS[s.status] || "info")),
+        h("td", { class: "mono" }, s.source_ref || ""), h("td", {}, s.message), h("td", {}, s.latency_ms.toFixed(2))))),
+    h("div", { class: "expect" }, `Latence totale: ${r.latency_ms.toFixed(1)} ms - 0 appel LLM`));
+
+  // 3. EvidenceStore + contract
+  const s3 = section(3, "EvidenceStore et clauses retrouvees (seule entree de l'arbitre)",
+    h("table", {}, h("tr", {}, h("th", {}, "evidence_id"), h("th", {}, "Source"), h("th", {}, "Conclusion"), h("th", {}, "Confiance")),
+      store.evidences.map(e => h("tr", { id: "cite-" + e.evidence_id },
+        h("td", { class: "mono" }, e.evidence_id), h("td", {}, pill(e.source_type, "info"), h("div", { class: "mono expect" }, e.source_ref || "")),
+        h("td", {}, e.claim), h("td", {}, e.confidence.toFixed(2))))),
+    h("div", { class: "grid2", style: "margin-top:14px" },
+      h("div", {}, h("b", {}, "Coherence: "), pill(store.consistency.status, { consistent: "ok", ambiguous: "warn", inconsistent: "bad" }[store.consistency.status]),
+        store.consistency.issues.length ? h("ul", { class: "issues" }, store.consistency.issues.map(i => h("li", {}, i))) : h("div", { class: "expect" }, "Aucune incoherence.")),
+      h("div", {}, h("b", {}, "Recherche contrat (BM25)"),
+        r.retrieved_clauses.map(cl => h("div", { class: "clause", id: "cite-" + cl.clause_id },
+          h("b", {}, `${cl.clause_id} - ${cl.title}`), h("div", {}, cl.text), h("small", {}, `score ${cl.score} - requete: "${cl.query}"`))))));
+
+  // 4. Decision
+  const [dl, dc] = DECISION_LABEL[d.decision], [rl, rc] = ROUTE_LABEL[d.route];
+  const pct = Math.round(d.fraud_score * 100);
+  const color = d.fraud_risk === "high" ? "var(--bad)" : d.fraud_risk === "medium" ? "var(--warn)" : d.fraud_risk === "unknown" ? "var(--muted)" : "var(--ok)";
+  const s4 = section(4, "Decision, citations et score de fraude",
+    h("div", { class: "decision" },
+      h("div", { class: "tile" }, h("div", { class: "label" }, "Decision"), h("div", { class: "value" }, pill(dl, dc))),
+      h("div", { class: "tile" }, h("div", { class: "label" }, "Routage"), h("div", { class: "value" }, pill(rl, rc))),
+      h("div", { class: "tile" }, h("div", { class: "label" }, "Montant eligible"), h("div", { class: "value" }, d.eligible_amount_eur != null ? `${d.eligible_amount_eur} EUR` : "-")),
+      h("div", { class: "tile" }, h("div", { class: "label" }, `Risque fraude (${d.fraud_risk})`), h("div", { class: "value" }, d.fraud_score.toFixed(2)),
+        h("div", { class: "meter", title: "seuils: 0.30 revue humaine, 0.50 revue fraude" },
+          h("div", { style: `width:${pct}%;background:${color}` }), h("span", { class: "t", style: "left:30%" }), h("span", { class: "t", style: "left:50%" })))),
+    d.status === "citation_invalid" ? h("div", { class: "explain bad" }, "Decision rejetee par le validateur: ", d.validation_errors.join("; ")) : null,
+    h("div", { class: "explain" }, d.explanation, h("div", { class: "expect" }, `Confiance ${d.confidence} - Citations: `, d.citations.map(cite))),
+    h("b", {}, "Raisonnement de l'arbitre (chaque affirmation cite ses sources)"),
+    h("ol", { class: "reasoning" }, d.reasoning.map(s => h("li", {}, s.statement, " ", s.citations.map(cite)))),
+    store.fraud.details.length ? [h("b", {}, "Signaux de fraude (indices, jamais des preuves - clause C-04)"),
+      h("table", {}, h("tr", {}, h("th", {}, "Signal"), h("th", {}, "Poids"), h("th", {}, "Explication"), h("th", {}, "Preuves")),
+        store.fraud.details.map(s => h("tr", {}, h("td", { class: "mono" }, s.code), h("td", {}, s.weight), h("td", {}, s.description), h("td", {}, s.evidence_ids.map(cite)))))] : null,
+    c.expected.route !== "?" ? h("div", { class: "expect" }, `Attendu: ${c.expected.decision} / ${c.expected.route}, clauses ${c.expected.citations.join(", ")} - `,
+      (d.decision === c.expected.decision && d.route === c.expected.route) ? pill("conforme", "ok") : pill("ecart", "bad")) : null);
+
+  // 5. Letter
+  const s5 = section(5, "Projet de lettre", h("pre", { class: "letter" }, r.letter));
+
+  $("#main").replaceChildren(s1, s2, s3, s4, s5);
+  window.scrollTo({ top: 0 });
+}
+
+$("#upload").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if (!fd.get("estimated_amount_eur")) fd.delete("estimated_amount_eur");
+  $("#main").replaceChildren(h("div", { class: "empty" }, "Traitement en cours..."));
+  const res = await fetch("/api/claims", { method: "POST", body: fd });
+  if (!res.ok) { $("#main").replaceChildren(h("div", { class: "empty" }, "Erreur: " + (await res.text()))); return; }
+  const data = await res.json();
+  current = data.case.case_id;
+  await loadCases();
+  render(data);
+});
+
+loadCases();
+</script>
+</body>
+</html>

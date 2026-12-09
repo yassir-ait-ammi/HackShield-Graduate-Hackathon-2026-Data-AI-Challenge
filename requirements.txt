@@ -1,0 +1,6 @@
+fastapi==0.166.0
+uvicorn==0.56.0
+pydantic==2.14.4
+python-multipart==0.0.34
+rank-bm25==0.2.2
+pytest==9.2.0

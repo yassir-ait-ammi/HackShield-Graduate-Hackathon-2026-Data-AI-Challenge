@@ -1,0 +1,168 @@
+{
+  "splits": {
+    "dev": {
+      "n_cases": 4,
+      "decision_accuracy_pct": 100.0,
+      "route_accuracy_pct": 100.0,
+      "end_to_end_exact_pct": 100.0,
+      "required_citations_present_pct": 100.0,
+      "rag_required_clause_recall_pct": 100.0,
+      "decisions_with_invalid_citation_pct": 0.0,
+      "human_or_fraud_review_rate_pct": 50.0,
+      "automatic_route_precision_pct": 100.0,
+      "review_route_precision_pct": 100.0,
+      "review_route_recall_pct": 100.0,
+      "fraud_review": {
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "fraud_scores": {
+        "CLM-SYN-001": 0.05,
+        "CLM-SYN-002": 0.193,
+        "CLM-SYN-003": 0.633,
+        "CLM-SYN-004": 0.145
+      },
+      "latency_ms": {
+        "mean": 1.42,
+        "p95": 2.88,
+        "runs": 80
+      },
+      "stage_failure_rate_pct": {
+        "arbiter": 0.0,
+        "audit": 0.0,
+        "classification": 0.0,
+        "contract_rag": 0.0,
+        "document_agent": 0.0,
+        "form_agent": 0.0,
+        "image_agent": 0.0,
+        "policy_agent": 0.0,
+        "validation": 0.0
+      }
+    },
+    "perturbations": {
+      "n_cases": 17,
+      "decision_accuracy_pct": 100.0,
+      "route_accuracy_pct": 100.0,
+      "end_to_end_exact_pct": 100.0,
+      "required_citations_present_pct": 100.0,
+      "rag_required_clause_recall_pct": 100.0,
+      "decisions_with_invalid_citation_pct": 0.0,
+      "human_or_fraud_review_rate_pct": 76.5,
+      "automatic_route_precision_pct": 100.0,
+      "review_route_precision_pct": 100.0,
+      "review_route_recall_pct": 100.0,
+      "fraud_review": {
+        "confusion": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 15
+        },
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "fraud_scores": {
+        "PRT-01": 0.05,
+        "PRT-02": 0.05,
+        "PRT-03": 0.383,
+        "PRT-04": 0.335,
+        "PRT-05": 0.05,
+        "PRT-06": 0.05,
+        "PRT-07": 0.05,
+        "PRT-08": 0.05,
+        "PRT-09": 0.05,
+        "PRT-10": 0.05,
+        "PRT-11": 0.05,
+        "PRT-12": 0.05,
+        "PRT-13": 0.05,
+        "PRT-14": 0.05,
+        "PRT-15": 0.193,
+        "PRT-16": 0.145,
+        "PRT-17": 0.05
+      },
+      "latency_ms": {
+        "mean": 1.1,
+        "p95": 1.38,
+        "runs": 340
+      },
+      "stage_failure_rate_pct": {
+        "arbiter": 0.0,
+        "audit": 0.0,
+        "classification": 0.0,
+        "contract_rag": 0.0,
+        "document_agent": 20.0,
+        "form_agent": 5.9,
+        "image_agent": 12.5,
+        "policy_agent": 5.9,
+        "validation": 11.8
+      }
+    }
+  },
+  "extraction": {
+    "exact_match_pct": 100.0,
+    "fields": {
+      "incident_date": {
+        "expected": "2026-11-17",
+        "got": "2026-11-17",
+        "match": true
+      },
+      "estimate_amount": {
+        "expected": 1850,
+        "got": 1850.0,
+        "match": true
+      },
+      "ev-image-damage-left-side.zone": {
+        "expected": "portiere avant gauche",
+        "got": "portiere avant gauche",
+        "match": true
+      },
+      "ev-image-damage-left-side.severity": {
+        "expected": "moderate",
+        "got": "moderate",
+        "match": true
+      },
+      "ev-image-damage-front-bumper.zone": {
+        "expected": "pare-chocs avant",
+        "got": "pare-chocs avant",
+        "match": true
+      },
+      "ev-image-damage-front-bumper.severity": {
+        "expected": "none",
+        "got": "none",
+        "match": true
+      },
+      "ev-image-damage-rear-view.zone": {
+        "expected": "arriere",
+        "got": "arriere",
+        "match": true
+      },
+      "ev-image-damage-rear-view.severity": {
+        "expected": "none",
+        "got": "none",
+        "match": true
+      }
+    }
+  },
+  "blind_arbiter": {
+    "cases": 21,
+    "identical_without_raw_files": 21
+  },
+  "citation_injection": {
+    "tampered_decisions": 42,
+    "rejected": 42,
+    "rejection_rate_pct": 100.0
+  },
+  "cost": {
+    "llm_calls_per_claim": 0,
+    "estimated_cost_eur_per_claim": 0.0,
+    "note": "Pipeline local deterministe; seul cout = CPU."
+  }
+}
