@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from .models import Consistency, EvidenceStore, Fraud, FraudSignal, StageStatus
+from . import scope
+from .models import Consistency, Evidence, EvidenceStore, Fraud, FraudSignal, StageStatus
 
 BASE_RISK = 0.05
 FRAUD_REVIEW_THRESHOLD = 0.5
@@ -56,6 +57,20 @@ def _d(value: str | None) -> date | None:
 
 
 def audit(store: EvidenceStore) -> EvidenceStore:
+    # Deterministic contract-scope fact, citable by both arbiters.
+    scope_result = scope.check(store)
+    if scope_result is not None and not store.get("ev-contract-scope"):
+        store.add(
+            Evidence(
+                evidence_id="ev-contract-scope",
+                source_type="contract",
+                source_ref="scope-check(ev-form-incident-type, ev-form-incident-date, ev-policy-coverage, ev-policy-period)",
+                claim=scope_result["reason"],
+                confidence=1.0,
+                attributes={"field": "scope", **scope_result},
+            )
+        )
+
     signals: list[FraudSignal] = []
     issues: list[str] = []
     missing: list[str] = []
@@ -76,11 +91,14 @@ def audit(store: EvidenceStore) -> EvidenceStore:
     incident_type = type_ev.attributes.get("incident_type") if type_ev else None
 
     # --- Required evidence (clause C-03) ---------------------------------
+    # Damage evidence (estimate, photo) is only required for damage claims:
+    # an excluded event such as a mechanical failure is decided on its type.
+    is_damage_claim = incident_type not in (None, "mechanical_failure")
     if desc_ev is None:
         missing.append("incident description")
-    if not amounts:
+    if is_damage_claim and not amounts:
         missing.append("usable repair estimate")
-    if not damaged_images:
+    if is_damage_claim and not damaged_images:
         missing.append("photo showing the damage" if images else "damage photo")
     for err in store.stage_errors:
         if err.status in UNUSABLE:
@@ -207,8 +225,7 @@ def audit(store: EvidenceStore) -> EvidenceStore:
 
     contradictions = [s.description for s in signals if s.code in MATERIAL]
     weak = [s.description for s in signals if s.code not in MATERIAL]
-    is_damage_claim = incident_type not in (None, "mechanical_failure")
-    reliable = not missing or not is_damage_claim
+    reliable = not missing
 
     if contradictions:
         status = "inconsistent"

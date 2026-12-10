@@ -18,7 +18,23 @@ python3 -m venv .venv
 .venv/bin/uvicorn api.app:app --reload
 ```
 
-No API key, cloud service or model download is needed. Requires Python 3.11 or newer.
+The default pipeline needs no API key, cloud service or model download. Requires Python 3.11 or newer.
+
+### Optional: local LLM arbiter (Ollama)
+
+```bash
+# 1. Install Ollama (https://ollama.com). On macOS 13, use release v0.11.10:
+#    newer builds require macOS 14, and v0.12.x crashes on the Metal GPU on macOS 13.
+ollama serve                 # starts the local server on http://127.0.0.1:11434
+ollama pull llama3.2:3b      # ~2 GB, once
+
+# 2. Compare both arbiters on all cases -> results/arbiter-comparison.md
+.venv/bin/python -m eval.compare_arbiters
+
+# 3. In the web demo, pick "LLM (local)" in the Arbiter selector.
+```
+
+Model and host can be changed with `LLM_MODEL` (or `VERICLAIM_LLM_MODEL`) and `OLLAMA_HOST`. If Ollama is not running, the pipeline falls back to the rule-based arbiter and says so in the trace.
 
 ## Architecture
 

@@ -19,14 +19,7 @@ from datetime import date
 from .audit import FRAUD_REVIEW_THRESHOLD, HUMAN_REVIEW_THRESHOLD, risk_band
 from .models import DecisionRecord, EvidenceStore, ReasoningStep, RetrievedClause, StageStatus
 
-# Incident type -> policy coverage key. Types mapped to None are excluded.
-COVERAGE_FOR_TYPE = {
-    "collision": "collision_damage",
-    "theft": "theft",
-    "glass": "glass",
-    "mechanical_failure": None,
-}
-EXCLUSION_CLAUSE = {"mechanical_failure": "C-02"}
+from .scope import COVERAGE_FOR_TYPE, EXCLUSION_CLAUSE  # noqa: F401 (re-exported)
 
 
 class _Builder:
@@ -93,7 +86,7 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
     if incident_type in EXCLUSION_CLAUSE:
         cid = EXCLUSION_CLAUSE[incident_type]
         b.say(f"The declared incident type is '{incident_type}'.", type_ev.evidence_id)
-        b.say(f"Clause {cid} excludes this type of event from collision coverage.", b.clause(cid))
+        b.say(f"Clause {cid} excludes this type of event from collision coverage.", b.clause(cid), b.ev("ev-contract-scope"))
         b.say("The policy lists no coverage applicable to this event.", coverage_ev.evidence_id)
         if fraud.details:
             b.say(
@@ -174,7 +167,8 @@ def decide(store: EvidenceStore, clauses: list[RetrievedClause]) -> DecisionReco
     eligible = max(0.0, estimate - deductible)
 
     b.say(f"Collision incident on {incident_date}; collision coverage is in place.",
-          date_ev.evidence_id, type_ev.evidence_id, coverage_ev.evidence_id, period_ev.evidence_id if period_ev else None)
+          date_ev.evidence_id, type_ev.evidence_id, coverage_ev.evidence_id, period_ev.evidence_id if period_ev else None,
+          b.ev("ev-contract-scope"))
     b.say("The photos confirm damage consistent with the declared event.",
           *[e.evidence_id for e in damaged], b.ev("ev-form-description"), b.clause("C-01"))
     b.say(f"The repair estimate amounts to {estimate:g} EUR.", amount_ev.evidence_id)

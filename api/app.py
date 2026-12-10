@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 
-from vericlaim import contract, loader, orchestrator, perturb
+from vericlaim import contract, llm_arbiter, loader, orchestrator, perturb
 from vericlaim.models import Attachment, ClaimInput, Incident, Policy
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -72,12 +72,23 @@ def get_contract() -> list[dict]:
     return [c.model_dump() for c in contract.load_index().clauses]
 
 
+def _check_arbiter(arbiter: str) -> str:
+    if arbiter not in ("rules", "llm"):
+        raise HTTPException(400, "arbiter must be 'rules' or 'llm'")
+    return arbiter
+
+
+@app.get("/api/llm/status")
+def llm_status() -> dict:
+    return {"available": llm_arbiter.is_available(), "model": llm_arbiter.MODEL, "host": llm_arbiter.OLLAMA_HOST}
+
+
 @app.post("/api/cases/{case_id}/run")
-def run_case(case_id: str) -> dict:
+def run_case(case_id: str, arbiter: str = "rules") -> dict:
     case = _cases.get(case_id)
     if case is None:
         raise HTTPException(404, "Unknown case")
-    result = orchestrator.run(case.claim, case.policy)
+    result = orchestrator.run(case.claim, case.policy, arbiter_mode=_check_arbiter(arbiter))
     return {"case": _summary(case), "result": result.model_dump(mode="json")}
 
 
@@ -103,6 +114,7 @@ async def submit_claim(
     description: str = Form(""),
     estimated_amount_eur: float | None = Form(None),
     files: list[UploadFile] = File(default=[]),
+    arbiter: str = Form("rules"),
 ) -> dict:
     """Upload a new synthetic claim (form + images + documents) and run it."""
     claim_id = f"CLM-UPL-{len([k for k in _cases if k.startswith('CLM-UPL')]) + 1:03d}"
@@ -132,5 +144,5 @@ async def submit_claim(
     case = perturb.Case(claim_id, "Claim submitted via the form", claim, policy,
                         "?", "?", [], False, ["upload"])
     _cases[claim_id] = case
-    result = orchestrator.run(claim, policy)
+    result = orchestrator.run(claim, policy, arbiter_mode=_check_arbiter(arbiter))
     return {"case": _summary(case), "result": result.model_dump(mode="json")}

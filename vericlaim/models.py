@@ -187,3 +187,9 @@ class DecisionRecord(BaseModel):
     reasoning: list[ReasoningStep]
     status: StageStatus = StageStatus.ok
     validation_errors: list[str] = Field(default_factory=list)
+    # Which arbiter produced the decision ("rules", "llm:<model>", or a fallback).
+    arbiter: str = "rules"
+    attempts: int = 1
+    notes: list[str] = Field(default_factory=list)
+    # LLM only: what each attempt proposed and why it was rejected.
+    llm_trace: list[dict] = Field(default_factory=list)

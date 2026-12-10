@@ -16,6 +16,11 @@
   header { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 18px; }
   header span { color: var(--muted); font-size: 13px; }
+  header .arbiter { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  header .arbiter select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; }
+  .attempt { border-left: 3px solid var(--line); padding: 4px 10px; margin: 6px 0; font-size: 13px; }
+  .attempt.rejected { border-color: var(--bad); }
+  .attempt.accepted { border-color: var(--ok); }
   .layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 52px); }
   aside { border-right: 1px solid var(--line); background: var(--panel); padding: 14px; overflow-y: auto; max-height: calc(100vh - 52px); position: sticky; top: 0; }
   aside h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
@@ -72,6 +77,13 @@
 <header>
   <h1>VeriClaim</h1>
   <span>Traceable triage and adjudication of motor insurance claims - 100% synthetic data</span>
+  <label class="arbiter">Arbiter
+    <select id="arbiter-select">
+      <option value="rules">Rules (deterministic)</option>
+      <option value="llm">LLM (local)</option>
+    </select>
+    <span id="llm-status"></span>
+  </label>
 </header>
 <div class="layout">
   <aside>
@@ -144,7 +156,9 @@ async function loadCases() {
 async function runCase(id) {
   current = id; renderList();
   $("#main").replaceChildren(h("div", { class: "empty" }, "Processing claim..."));
-  const res = await fetch(`/api/cases/${encodeURIComponent(id)}/run`, { method: "POST" });
+  const arbiter = $("#arbiter-select").value;
+  $("#main").replaceChildren(h("div", { class: "empty" }, arbiter === "llm" ? "Processing claim with the local LLM (can take up to a minute)..." : "Processing claim..."));
+  const res = await fetch(`/api/cases/${encodeURIComponent(id)}/run?arbiter=${arbiter}`, { method: "POST" });
   render(await res.json());
 }
 
@@ -220,6 +234,7 @@ function render({ case: c, result: r }) {
           h("div", { style: `width:${pct}%;background:${color}` }), h("span", { class: "t", style: "left:30%" }), h("span", { class: "t", style: "left:50%" })))),
     d.status === "citation_invalid" ? h("div", { class: "explain bad" }, "Decision rejected by the validator: ", d.validation_errors.join("; ")) : null,
     h("div", { class: "explain" }, d.explanation, h("div", { class: "expect" }, `Confidence: ${d.confidence} - Citations: `, d.citations.map(cite))),
+    arbiterPanel(d),
     h("b", {}, "Adjudicator Reasoning (Each Statement Cites Its Sources)"),
     h("ol", { class: "reasoning" }, d.reasoning.map(s => h("li", {}, s.statement, " ", s.citations.map(cite)))),
     store.fraud.details.length ? [h("b", {}, "Fraud Signals (Indicators, Never Proof - Clause C-04)"),
@@ -239,6 +254,7 @@ $("#upload").addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   if (!fd.get("estimated_amount_eur")) fd.delete("estimated_amount_eur");
+  fd.append("arbiter", $("#arbiter-select").value);
   $("#main").replaceChildren(h("div", { class: "empty" }, "Processing claim..."));
   const res = await fetch("/api/claims", { method: "POST", body: fd });
   if (!res.ok) { $("#main").replaceChildren(h("div", { class: "empty" }, "Error: " + (await res.text()))); return; }
@@ -248,7 +264,30 @@ $("#upload").addEventListener("submit", async (e) => {
   render(data);
 });
 
+function arbiterPanel(d) {
+  const isLLM = d.arbiter.startsWith("llm");
+  const fellBack = d.arbiter.includes("fallback");
+  const head = h("div", { class: "expect" }, "Decided by: ",
+    pill(d.arbiter, isLLM ? "info" : fellBack ? "warn" : "ok"),
+    d.llm_trace && d.llm_trace.length ? ` - ${d.attempts} LLM attempt(s)` : "");
+  if (!d.llm_trace || !d.llm_trace.length) return head;
+  return h("div", { style: "margin-bottom:12px" }, head,
+    d.llm_trace.map(t => h("div", { class: "attempt " + (t.errors.length ? "rejected" : "accepted") },
+      h("b", {}, `Attempt ${t.attempt}: `),
+      t.unavailable ? "model unavailable" : `${t.decision} / ${t.route} `,
+      t.errors.length ? [pill("rejected: " + (t.kinds || []).join(", "), "bad"),
+        h("ul", {}, t.errors.map(e => h("li", {}, e)))] : pill("accepted", "ok"))));
+}
+
+async function loadLLMStatus() {
+  try {
+    const s = await (await fetch("/api/llm/status")).json();
+    $("#llm-status").replaceChildren(pill(s.available ? `${s.model} ready` : "LLM offline (falls back to rules)", s.available ? "ok" : "warn"));
+  } catch { /* status is informative only */ }
+}
+
 loadCases();
+loadLLMStatus();
 </script>
 </body>
 </html>

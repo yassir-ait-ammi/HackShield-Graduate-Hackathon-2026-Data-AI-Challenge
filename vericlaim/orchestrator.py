@@ -18,7 +18,7 @@ from typing import Callable
 
 from pydantic import BaseModel, ValidationError
 
-from . import arbiter, audit, citations, contract, letter
+from . import arbiter, audit, citations, contract, letter, llm_arbiter
 from .agents import document_agent, form_agent, image_agent, policy_agent
 from .models import (
     ClaimInput,
@@ -92,7 +92,13 @@ def classify(claim: ClaimInput) -> StageReport:
                        message=f"Type '{claim.incident.type}' is outside the known motor taxonomy.")
 
 
-def run(claim: ClaimInput, policy: Policy | None) -> PipelineResult:
+def run(
+    claim: ClaimInput,
+    policy: Policy | None,
+    arbiter_mode: str = "rules",
+    llm_client: llm_arbiter.Client | None = None,
+) -> PipelineResult:
+    """Run the full pipeline. arbiter_mode is "rules" (default) or "llm"."""
     t0 = time.perf_counter()
     stages: list[StageReport] = []
 
@@ -145,11 +151,17 @@ def run(claim: ClaimInput, policy: Policy | None) -> PipelineResult:
                               message="Retrieved clauses: " + ", ".join(c.clause_id for c in retrieved)))
 
     # 6. Blind arbiter + citation validator ----------------------------------
-    raw_decision, ms = step("arbiter", arbiter.decide, store, retrieved)
+    # Both arbiters receive only the EvidenceStore and the retrieved clauses.
+    if arbiter_mode == "llm":
+        raw_decision, ms = step("arbiter", llm_arbiter.decide, store, retrieved, index, llm_client)
+    else:
+        raw_decision, ms = step("arbiter", arbiter.decide, store, retrieved)
     decision = citations.enforce(raw_decision, store, retrieved, index)
     stages.append(StageReport(stage="arbiter", status=decision.status, latency_ms=ms,
-                              message=f"{decision.decision} / {decision.route}"
-                              + (f" - invalid citations: {decision.validation_errors}" if decision.validation_errors else "")))
+                              message=f"[{decision.arbiter}, {decision.attempts} attempt(s)] "
+                              f"{decision.decision} / {decision.route}"
+                              + (f" - invalid citations: {decision.validation_errors}" if decision.validation_errors else "")
+                              + (f" - {'; '.join(decision.notes)}" if decision.notes else "")))
 
     # 7. Letter ---------------------------------------------------------------
     text = letter.draft(decision)
