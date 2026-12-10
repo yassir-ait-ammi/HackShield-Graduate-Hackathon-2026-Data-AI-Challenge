@@ -1,0 +1,1445 @@
+{
+  "summary": {
+    "model": "llama3.2:3b",
+    "n_cases": 21,
+    "rules": {
+      "final_accuracy_pct": 100.0,
+      "invalid_citation_pct": 0.0,
+      "latency_ms_mean": 13.3
+    },
+    "llm": {
+      "raw_first_attempt_accuracy_pct": 0.0,
+      "accepted_first_try_pct": 0.0,
+      "accepted_after_retry_pct": 47.6,
+      "fallback_to_rules_pct": 52.4,
+      "final_accuracy_pct": 100.0,
+      "final_invalid_citation_pct": 0.0,
+      "rejected_answers_by_kind": {
+        "guardrail": 28,
+        "citation": 16
+      },
+      "latency_s_mean": 40.5,
+      "latency_s_p95": 63.4
+    },
+    "agreement_rules_vs_llm_pct": 100.0,
+    "cost_eur_per_claim": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "CLM-SYN-001",
+      "description": "Published development case",
+      "expected": "covered / automatic",
+      "rules": {
+        "decision": "covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 7.2
+      },
+      "llm": {
+        "decision": "covered",
+        "route": "automatic",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-01 (Collision damage)",
+              "ev-contract-scope",
+              "ev-policy-coverage"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "evidence_id does not exist in the EvidenceStore: C-01 (Collision damage)"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Collision covered. The eligible amount is the 1850 EUR estimate minus the 300 EUR deductible, i.e. 1550 EUR.",
+        "latency_ms": 65204.2
+      },
+      "agree": true
+    },
+    {
+      "case_id": "CLM-SYN-002",
+      "description": "Published development case",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 31.4
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-03"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "No exclusion, missing coverage or out-of-period fact supports 'not_covered'. Evidence is missing or unusable (see MISSING EVIDENCE and UNUSABLE ATTACHMENTS). A signal is not proof: never accuse.",
+        "latency_ms": 45015.4
+      },
+      "agree": true
+    },
+    {
+      "case_id": "CLM-SYN-003",
+      "description": "Published development case",
+      "expected": "undetermined / fraud_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 15.1
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-03",
+              "C-04",
+              "FRAUD SIGNALS",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review",
+              "clause C-03 cited but not retrieved by the contract search",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review",
+              "clause C-03 cited but not retrieved by the contract search"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Material contradictions detected (risk score 0.63): fraud review by a claims handler, no automatic conclusion.",
+        "latency_ms": 41007.4
+      },
+      "agree": true
+    },
+    {
+      "case_id": "CLM-SYN-004",
+      "description": "Published development case",
+      "expected": "not_covered / automatic",
+      "rules": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 9.4
+      },
+      "llm": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-02",
+              "FRAUD SIGNALS",
+              "estimate_unrelated_to_declared_event",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "check 1 is true: the claim is out of scope (C-02), decision must be 'not_covered'",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS",
+              "evidence_id does not exist in the EvidenceStore: estimate_unrelated_to_declared_event"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-02",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Clause C-02 excludes mechanical failure without an insured collision from coverage.",
+        "latency_ms": 40234.0
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-01",
+      "description": "Repair estimate removed",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 19.7
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Missing repair estimate requires human review.",
+        "latency_ms": 42126.4
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-02",
+      "description": "Corrupted photo instead of the damage photo",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 12.5
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "MISSING EVIDENCE",
+              "UNUSABLE ATTACHMENTS",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "a human review for missing evidence must cite C-03",
+              "evidence_id does not exist in the EvidenceStore: MISSING EVIDENCE",
+              "evidence_id does not exist in the EvidenceStore: UNUSABLE ATTACHMENTS"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Insufficient evidence: referred to human review (clause C-03).",
+        "latency_ms": 63382.2
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-03",
+      "description": "Incident date shifted after the estimate date",
+      "expected": "undetermined / fraud_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 36.3
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "FRAUD SIGNALS",
+              "MISSING EVIDENCE",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review",
+              "evidence_id does not exist in the EvidenceStore: MISSING EVIDENCE",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-01",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          }
+        ],
+        "explanation": "Material contradictions detected (risk score 0.38): fraud review by a claims handler, no automatic conclusion.",
+        "latency_ms": 46554.5
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-04",
+      "description": "Declared amount inflated (x3)",
+      "expected": "undetermined / fraud_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 10.2
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-03",
+              "FRAUD SIGNALS",
+              "amount_mismatch_major",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review",
+              "clause C-03 cited but not retrieved by the contract search",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS",
+              "evidence_id does not exist in the EvidenceStore: amount_mismatch_major"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "FRAUD SIGNALS",
+              "amount_mismatch_major",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "check 3 is true: material contradiction, answer must be undetermined / fraud_review",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS",
+              "evidence_id does not exist in the EvidenceStore: amount_mismatch_major"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Material contradictions detected (risk score 0.34): fraud review by a claims handler, no automatic conclusion.",
+        "latency_ms": 34742.4
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-05",
+      "description": "Incident outside the policy period",
+      "expected": "not_covered / automatic",
+      "rules": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 16.9
+      },
+      "llm": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "a not_covered decision must cite the clause that excludes it (C-01)"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-01",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Clause C-01 excludes claims outside the policy dates.",
+        "latency_ms": 30534.8
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-06",
+      "description": "Unknown policy",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 23.2
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review",
+              "evidence_id does not exist in the EvidenceStore: ev-contract-scope"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "evidence_id does not exist in the EvidenceStore: ev-contract-scope"
+            ],
+            "kinds": [
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Incomplete or invalid claim: referred to a claims handler.",
+        "latency_ms": 40754.1
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-07",
+      "description": "No attachments",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 6.1
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Missing evidence requires human review. No signal of exclusion.",
+        "latency_ms": 31818.5
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-08",
+      "description": "Unsupported attachment (.docx)",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 6.9
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Check 2 is true, evidence is missing or unusable. Answer must be undetermined/human_review.",
+        "latency_ms": 35553.4
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-09",
+      "description": "Scanned PDF estimate, unreadable without PDF reader/OCR",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 13.0
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "MISSING EVIDENCE",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "evidence_id does not exist in the EvidenceStore: MISSING EVIDENCE"
+            ],
+            "kinds": [
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Insufficient evidence: referred to human review (clause C-03).",
+        "latency_ms": 33848.6
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-10",
+      "description": "Real photo with no vision model configured",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 6.3
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "MISSING EVIDENCE",
+              "UNUSABLE ATTACHMENTS",
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "a human review for missing evidence must cite C-03",
+              "evidence_id does not exist in the EvidenceStore: MISSING EVIDENCE",
+              "evidence_id does not exist in the EvidenceStore: UNUSABLE ATTACHMENTS"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Insufficient evidence: referred to human review (clause C-03).",
+        "latency_ms": 51446.8
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-11",
+      "description": "Estimate without amount (partial extraction)",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 22.3
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Missing repair estimate requires human review.",
+        "latency_ms": 37645.3
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-12",
+      "description": "Unreadable document (binary)",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 5.6
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Missing repair estimate requires human review.",
+        "latency_ms": 34486.2
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-13",
+      "description": "Collision on a policy without collision coverage",
+      "expected": "not_covered / automatic",
+      "rules": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 5.1
+      },
+      "llm": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "a not_covered decision must cite the clause that excludes it (C-01)"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-01",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Clause C-01 excludes collision damage when the policy does not include it.",
+        "latency_ms": 31824.3
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-14",
+      "description": "Case 003 with a consistent estimate (date and amount fixed)",
+      "expected": "covered / automatic",
+      "rules": {
+        "decision": "covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 3.9
+      },
+      "llm": {
+        "decision": "covered",
+        "route": "automatic",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          }
+        ],
+        "explanation": "Collision covered. The eligible amount is the 1900 EUR estimate minus the 750 EUR deductible, i.e. 1150 EUR.",
+        "latency_ms": 34500.7
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-15",
+      "description": "Estimate for the front while the photo shows the side",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 3.9
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-03",
+              "FRAUD SIGNALS",
+              "ev-contract-scope",
+              "image_estimate_zone_mismatch"
+            ],
+            "errors": [
+              "clause C-03 cited but not retrieved by the contract search",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS",
+              "evidence_id does not exist in the EvidenceStore: image_estimate_zone_mismatch"
+            ],
+            "kinds": [
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "ev-contract-scope"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'"
+            ],
+            "kinds": [
+              "guardrail"
+            ]
+          }
+        ],
+        "explanation": "Residual doubts about claim consistency: human review.",
+        "latency_ms": 37227.2
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-16",
+      "description": "Mechanical failure with bodywork photos",
+      "expected": "not_covered / automatic",
+      "rules": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 15.5
+      },
+      "llm": {
+        "decision": "not_covered",
+        "route": "automatic",
+        "arbiter": "llm:llama3.2:3b",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": true,
+        "fallback": false,
+        "first_attempt": {
+          "decision": "undetermined",
+          "route": "human_review",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-02",
+              "FRAUD SIGNALS",
+              "MISSING EVIDENCE",
+              "estimate_unrelated_to_declared_event",
+              "ev-contract-scope",
+              "none"
+            ],
+            "errors": [
+              "check 1 is true: the claim is out of scope (C-02), decision must be 'not_covered'",
+              "evidence_id does not exist in the EvidenceStore: MISSING EVIDENCE",
+              "evidence_id does not exist in the EvidenceStore: none",
+              "evidence_id does not exist in the EvidenceStore: FRAUD SIGNALS",
+              "evidence_id does not exist in the EvidenceStore: estimate_unrelated_to_declared_event"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-02",
+              "ev-contract-scope"
+            ],
+            "errors": [],
+            "kinds": []
+          }
+        ],
+        "explanation": "Clause C-02 explicitly excludes mechanical failure without an insured collision from coverage.",
+        "latency_ms": 36035.3
+      },
+      "agree": true
+    },
+    {
+      "case_id": "PRT-17",
+      "description": "Invalid incident date",
+      "expected": "undetermined / human_review",
+      "rules": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "ok": true,
+        "invalid_citation": false,
+        "latency_ms": 8.0
+      },
+      "llm": {
+        "decision": "undetermined",
+        "route": "human_review",
+        "arbiter": "rules (fallback from llm)",
+        "attempts": 2,
+        "ok": true,
+        "invalid_citation": false,
+        "accepted_first_try": false,
+        "accepted_after_retry": false,
+        "fallback": true,
+        "first_attempt": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "ok": false,
+          "rejection_kinds": [
+            "guardrail",
+            "citation"
+          ]
+        },
+        "trace": [
+          {
+            "attempt": 1,
+            "decision": "not_covered",
+            "route": "automatic",
+            "citations": [
+              "C-01",
+              "ev-contract-scope",
+              "invalid_input"
+            ],
+            "errors": [
+              "no exclusion, missing coverage or out-of-period fact supports 'not_covered'",
+              "check 2 is true: evidence is missing or unusable, answer must be undetermined / human_review",
+              "evidence_id does not exist in the EvidenceStore: ev-contract-scope",
+              "evidence_id does not exist in the EvidenceStore: invalid_input"
+            ],
+            "kinds": [
+              "guardrail",
+              "citation"
+            ]
+          },
+          {
+            "attempt": 2,
+            "decision": "undetermined",
+            "route": "human_review",
+            "citations": [
+              "C-01",
+              "C-03",
+              "C-05",
+              "invalid_input"
+            ],
+            "errors": [
+              "evidence_id does not exist in the EvidenceStore: invalid_input"
+            ],
+            "kinds": [
+              "citation"
+            ]
+          }
+        ],
+        "explanation": "Incomplete or invalid claim: referred to a claims handler.",
+        "latency_ms": 37056.2
+      },
+      "agree": true
+    }
+  ]
+}

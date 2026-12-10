@@ -64,8 +64,11 @@ Claim (form + images + repair estimate)
 | [vericlaim/contract.py](vericlaim/contract.py) | Clause index and BM25 retrieval |
 | [vericlaim/arbiter.py](vericlaim/arbiter.py) | Blind arbiter with cited reasoning |
 | [vericlaim/citations.py](vericlaim/citations.py) | Citation validator |
+| [vericlaim/llm_arbiter.py](vericlaim/llm_arbiter.py) | Optional LLM arbiter: prompt, guardrails, retry, fallback |
+| [vericlaim/scope.py](vericlaim/scope.py) | Deterministic contract-scope check (`ev-contract-scope`) |
 | [vericlaim/perturb.py](vericlaim/perturb.py) | Perturbation generator (test split) |
 | [eval/run_eval.py](eval/run_eval.py) | Evaluation bench and metrics |
+| [eval/compare_arbiters.py](eval/compare_arbiters.py) | Rules vs LLM arbiter comparison |
 | [api/app.py](api/app.py), [web/index.html](web/index.html) | FastAPI API and demo page |
 
 ## Decision rules (arbiter)
@@ -132,10 +135,37 @@ Additional checks:
 
 The pipeline always runs to the end. An agent failure becomes a visible state in `stages` and in `evidence_store.stage_errors`.
 
+## LLM arbiter: rules vs LLM
+
+[vericlaim/llm_arbiter.py](vericlaim/llm_arbiter.py) is an optional second arbiter backed by a local model (Ollama, `llama3.2:3b`, temperature 0). The design is "the LLM proposes, the code verifies":
+
+- **Blind input**: the prompt contains only the EvidenceStore and the retrieved clauses (a test checks that no file content or path reaches it).
+- **Constrained output**: JSON schema with three ordered checks (out of scope? evidence missing? material contradiction?), then decision, route and cited reasoning.
+- **Code computes the money**: the eligible amount is estimate minus deductible, computed in Python, never by the model.
+- **Two verifications on every answer**: the citation validator (ids must exist and clauses must have been retrieved), and contract guardrails derived from the clauses and the EvidenceStore facts (for example: a material contradiction must go to fraud review citing C-04; an excluded event must be `not_covered`).
+- **Retry, then fallback**: a rejected answer is retried once with the errors fed back. If it fails again, or if the model is unavailable, the rule-based arbiter decides, and the trace says so (`arbiter: "rules (fallback from llm)"`).
+
+Results of `python -m eval.compare_arbiters` on the 21 cases ([results/arbiter-comparison.md](results/arbiter-comparison.md)):
+
+| Metric | Rules | LLM (llama3.2:3b) |
+| --- | ---: | ---: |
+| Final accuracy (decision + route + required clauses) | 100 % | 100 % |
+| LLM first answer fully correct | - | 0 % |
+| LLM first answer with correct decision and route | - | 14 % (3/21) |
+| Accepted after one retry | - | 48 % |
+| Fell back to rules | - | 52 % |
+| Final decisions with invalid citation | 0 % | 0 % |
+| Mean latency per claim | 13 ms | 40.5 s (p95 63 s) |
+
+44 LLM answers were rejected: 28 broke a contract guardrail, 16 cited an id that does not exist (for example `FRAUD SIGNALS` or `C-01 (Collision damage)`). The model is strongly biased towards `not_covered / automatic` (14 of 21 first answers).
+
+**Conclusion.** A 3B local model is not reliable enough to decide claims on its own, but no unverified answer ever reached the output: the final accuracy stays at 100 % because every LLM answer is checked against the contract and the EvidenceStore. The rule-based arbiter remains the default path; the LLM path demonstrates the verification layer and gives a measured baseline for testing larger models. Latency was measured on an 8 GB M2 under heavy memory pressure (about 10 GB of swap in use), which slows generation roughly 3x.
+
 ## Deterministic vs probabilistic
 
-Everything is deterministic in this version: rule-based extraction, BM25 and rule-based decisions. The prototype makes no LLM calls. This is deliberate: every decision is reproducible and explainable. Planned extension points:
+The default pipeline is fully deterministic: rule-based extraction, BM25 and rule-based decisions. The only probabilistic component is the optional LLM arbiter, and it is fenced in by deterministic checks (validator, guardrails, fallback). Planned extension points:
 - `image_agent.register_vision_backend()` for a detector trained on VehiDE or CarDD (real photos);
+- a larger LLM (e.g. 8B or a hosted model) in the same arbiter slot, measured with `eval.compare_arbiters`;
 - an LLM to write the letter or explanation, behind the same citation validator.
 
 ## Known limitations
@@ -151,11 +181,12 @@ Everything is deterministic in this version: rule-based extraction, BM25 and rul
 
 ## Cost and latency
 
-No paid calls: marginal cost is about 0 EUR per claim, CPU only. Latency is about 1-4 ms per claim on a laptop. With a vision model or an LLM, cost and latency would be dominated by those calls and should be measured per agent. The `latency_ms` field of each stage already supports this.
+No paid calls: marginal cost is about 0 EUR per claim. Rule-based path: about 1-15 ms per claim on a laptop. Local LLM arbiter: about 40 s per claim (p95 63 s) on an 8 GB M2 under memory pressure, still 0 EUR. The `latency_ms` field of each stage records where the time goes.
 
 ## Defense questions
 
-- **Deterministic or probabilistic?** Everything is deterministic. Future probabilistic parts (vision, LLM) will go through the EvidenceStore and the validator.
+- **Deterministic or probabilistic?** The default path is deterministic. The optional LLM arbiter is the only probabilistic part, and every answer it gives is verified by deterministic code before it can be used.
+- **Why not let the LLM decide?** We measured it: the 3B model's first answer was fully correct 0 times in 21, and it invented citations 16 times. The validator and guardrails rejected all of them.
 - **How is the arbiter kept away from raw files?** `arbiter.decide(store, clauses)` receives no file path. A test deletes the files and re-runs the arbiter (`test_arbiter_is_blind_to_raw_files`).
 - **How is an invented citation detected?** `citations.validate`: every `evidence_id` must exist in the EvidenceStore, and every clause must exist in the contract and in the retrieved clauses. Otherwise the decision becomes `citation_invalid` and goes to human review.
 - **Which cases must go to a human?** Missing or unreadable evidence, unknown policy, material contradiction, weak signal, invalid citation.
